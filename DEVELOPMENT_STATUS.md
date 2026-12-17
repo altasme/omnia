@@ -16,10 +16,11 @@ Spec: CLAUDE.md v1 (2026-12-16). Updated 2026-12-17.
 | M3 Remaining pages, search, filters, accordion, contact links | Built | Search/filter/sort live in URL; verified only with 3 preview samples |
 | M4 SEO, accessibility, performance | Partly done | Sitemap, robots, canonical, OG, JSON-LD, contrast table, skip link, focus-trapped menu done. Not yet done: Lighthouse LCP/CLS numbers, screen reader pass, 360/430/768/1920 widths, real phone checks |
 | Cart and checkout (added 2026-12-17 on lead decision) | Built and browser tested | Bag persists in localStorage, stale ids dropped, totals in integer centavos, order message via channel or copy. No payment or backend |
+| Redesign (Impeccable, 2026-12-17) | Built, browser checked at 1440 and 390 | New tokens, Funnel Display type, original WebGL hero, storefront header with search and bag drawer, filter sidebar, product buy box with verification record. `impeccable detect` reports 0 findings |
 | M5 Client content, check:launch, HANDOVER | Partly | `check:launch` works and currently FAILS on G2 (no contact channel), as designed |
 
 ## Verified
-- `tsc` clean, `vitest` 27 passing, production build prerenders 10 routes plus 404.html.
+- `tsc` clean, `vitest` 27 passing, production build prerenders 10 routes plus 404.html. After the redesign `check:launch` on a production build passes everything except G2.
 - Injected a prescription record into the catalog: excluded at build, 0 files in `dist/` contain it.
 - Playwright on `wrangler dev` at 1440 and 390: no console errors, no hydration errors, no horizontal scroll across all routes.
 

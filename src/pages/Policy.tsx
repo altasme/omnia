@@ -1,5 +1,6 @@
 import { POLICIES, SEO } from "../data/content";
 import { Seo } from "../components/layout/Seo";
+import { PageHeader } from "../components/sections/PageHeader";
 import { Prose } from "../components/ui/Prose";
 import { Badge } from "../components/ui/Badge";
 
@@ -8,11 +9,8 @@ function PolicyPage({ kind }: { kind: "privacy" | "terms" }) {
   return (
     <>
       <Seo {...meta} path={`/${kind}`} />
-      <div className="container-x section">
-        <Badge>Draft, pending approval</Badge>
-        <h1 className="mt-5 mb-10 !text-[clamp(2.25rem,5vw,4rem)]">{meta.title}</h1>
-        <Prose markdown={POLICIES[kind]} />
-      </div>
+      <PageHeader title={meta.title} trail={[{ label: meta.title }]}><Badge>Draft, pending approval</Badge></PageHeader>
+      <div className="container-x section"><Prose markdown={POLICIES[kind]} /></div>
     </>
   );
 }

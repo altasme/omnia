@@ -2,8 +2,7 @@ import { Link } from "react-router-dom";
 import type { ComponentProps, ReactNode } from "react";
 
 type Variant = "primary" | "outline" | "light" | "ghost";
-const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-brand px-7 text-[0.8125rem] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 select-none";
+const base = "inline-flex min-h-12 items-center justify-center gap-2 rounded-brand px-6 text-[0.9375rem] font-semibold transition-colors duration-200 select-none disabled:opacity-50";
 const variants: Record<Variant, string> = {
   primary: "bg-emerald text-white hover:bg-forest",
   outline: "border border-emerald text-emerald hover:bg-emerald hover:text-white",

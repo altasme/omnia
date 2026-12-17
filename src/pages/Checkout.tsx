@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, Copy, Globe, Mail, MessageCircle, MessagesSquare, Phone } from "lucide-react";
 import { useCart } from "../components/cart/CartProvider";
 import { Seo } from "../components/layout/Seo";
-import { PageHero } from "../components/sections/HeroSection";
+import { PageHeader } from "../components/sections/PageHeader";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { buildOrderMessage, type Customer } from "../lib/cart";
@@ -13,7 +13,7 @@ import { formatPHP } from "../lib/money";
 import type { ChannelId } from "../data/types";
 
 const ICONS: Record<ChannelId, typeof Mail> = { messenger: MessageCircle, whatsapp: MessagesSquare, phone: Phone, email: Mail, facebook: Globe };
-const field = "min-h-12 w-full rounded-brand border border-charcoal/60 bg-white px-4 text-base placeholder:text-charcoal/60";
+const field = "input";
 
 // Order by message: the summary is composed in the browser and handed to the customer's own channel.
 // Nothing typed here is stored or sent by this site. A backend order API replaces this page's send step later (docs/BACKEND_READINESS.md).
@@ -29,11 +29,11 @@ export function Component() {
   return (
     <>
       <Seo title="Checkout" description="Send your order request to Omnia." path="/checkout" noindex />
-      <PageHero eyebrow="CHECKOUT" title="Send your order." tone="white" compact />
+      <PageHeader title="Send your order." trail={[{ label: "Bag", to: "/cart" }, { label: "Checkout" }]} />
       <section className="bg-white">
-        <div className="container-x pb-20">
+        <div className="container-x py-10 md:py-14">
           {!ready ? <p className="py-10" aria-live="polite">Loading...</p> : lines.length === 0 ? (
-            <EmptyState title="Your bag is empty."><Button to="/products">EXPLORE COLLECTION</Button></EmptyState>
+            <EmptyState title="Your bag is empty."><Button to="/products">Shop the collection</Button></EmptyState>
           ) : (
             <div className="grid gap-12 lg:grid-cols-12">
               <div className="space-y-10 lg:col-span-7">
@@ -41,16 +41,16 @@ export function Component() {
                   <h2 className="text-3xl">1. Your details <span className="text-lg text-charcoal/70">(optional)</span></h2>
                   <p className="mt-2 text-sm text-charcoal/85">These are only added to your message. This site does not store or send them.</p>
                   <div className="mt-5 grid gap-4">
-                    <label className="block text-sm font-medium">Name<input className={`${field} mt-1.5`} value={c.name} onChange={set("name")} autoComplete="name" /></label>
-                    <label className="block text-sm font-medium">Delivery area<input className={`${field} mt-1.5`} value={c.area} onChange={set("area")} placeholder="City or barangay" autoComplete="address-level2" /></label>
-                    <label className="block text-sm font-medium">Notes<textarea className={`${field} mt-1.5 py-3`} rows={3} value={c.notes} onChange={set("notes")} placeholder="Please do not include medical details" /></label>
+                    <label className="block"><span className="field-label">Name</span><input className={field} value={c.name} onChange={set("name")} autoComplete="name" /></label>
+                    <label className="block"><span className="field-label">Delivery area</span><input className={field} value={c.area} onChange={set("area")} placeholder="City or barangay" autoComplete="address-level2" /></label>
+                    <label className="block"><span className="field-label">Notes</span><textarea className={`${field} py-3`} rows={3} value={c.notes} onChange={set("notes")} placeholder="Please do not include medical details" /></label>
                   </div>
                 </div>
                 <div>
                   <h2 className="text-3xl">2. Send your request</h2>
                   <p className="mt-2 text-sm text-charcoal/85">Choose a channel. Your order summary is filled in for you. Omnia confirms availability, the final amount, and delivery.</p>
                   {channels.length === 0 ? (
-                    <div className="mt-5 rounded-brand bg-pale-green p-5">Contact channels are not set up yet, so orders cannot be sent. Please check back soon.</div>
+                    <div className="mt-5 rounded-brand border border-silver bg-off-white p-5">Contact channels are not set up yet, so orders cannot be sent. Please check back soon.</div>
                   ) : (
                     <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                       {channels.map((ch) => { const Icon = ICONS[ch.id]; return (
@@ -66,12 +66,12 @@ export function Component() {
                   </div>
                 </div>
               </div>
-              <aside className="h-fit rounded-brand bg-pale-green p-6 lg:col-span-5">
+              <aside className="h-fit rounded-brand border border-emerald p-6 lg:col-span-5">
                 <h2 className="text-3xl">Order summary</h2>
                 <ul className="mt-5 divide-y divide-silver">
                   {lines.map(({ product: p, qty, lineCentavos }) => <li key={p.id} className="flex justify-between gap-4 py-3"><span>{qty} x {p.name}</span><span>{formatPHP(lineCentavos)}</span></li>)}
                 </ul>
-                <dl className="mt-4 flex items-baseline justify-between border-t border-charcoal/30 pt-4"><dt className="font-medium">Estimated total</dt><dd className="font-serif text-3xl text-emerald">{formatPHP(subtotalCentavos)}</dd></dl>
+                <dl className="mt-4 flex items-baseline justify-between border-t border-charcoal/30 pt-4"><dt className="font-medium">Estimated total</dt><dd className="price text-3xl">{formatPHP(subtotalCentavos)}</dd></dl>
                 <p className="mt-3 text-sm text-charcoal/85">No payment is taken on this site.</p>
                 <div className="mt-5 flex flex-wrap gap-x-6"><Link to="/cart" className="inline-flex min-h-11 items-center text-sm font-medium text-forest underline underline-offset-4">Edit bag</Link>
                   <button type="button" className="inline-flex min-h-11 items-center text-sm font-medium text-forest underline underline-offset-4" onClick={clear}>Clear bag</button></div>

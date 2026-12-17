@@ -3,7 +3,7 @@ import { ORG, SEO } from "../data/content";
 import { getChannels } from "../lib/cta";
 import { track } from "../lib/analytics";
 import { Seo } from "../components/layout/Seo";
-import { PageHero } from "../components/sections/HeroSection";
+import { PageHeader } from "../components/sections/PageHeader";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import type { ChannelId } from "../data/types";
@@ -15,7 +15,7 @@ export function Component() {
   return (
     <>
       <Seo {...SEO.pages.contact} path="/contact" />
-      <PageHero eyebrow="CONTACT" title="Let's Connect.">Reach us through any channel below. We would be glad to hear from you.</PageHero>
+      <PageHeader title="Let's Connect." trail={[{ label: "Contact" }]}>Reach us through any channel below. We would be glad to hear from you.</PageHeader>
       <section className="bg-white">
         <div className="container-x section grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -23,22 +23,15 @@ export function Component() {
               <EmptyState title="Contact details are coming soon." body="Our contact channels are being set up. Please check back shortly." />
             ) : (
               <ul className="grid gap-4 sm:grid-cols-2">
-                {channels.map((c) => {
-                  const Icon = ICONS[c.id];
-                  return (
-                    <li key={c.id}>
-                      <Button href={c.href} external={c.external} variant="outline" className="w-full justify-start !px-5" onClick={() => track("inquiry_click", { channel: c.id })}><Icon size={20} strokeWidth={1.5} /> {c.label}</Button>
-                    </li>
-                  );
-                })}
+                {channels.map((c) => { const Icon = ICONS[c.id]; return (
+                  <li key={c.id}><Button href={c.href} external={c.external} variant="outline" className="w-full justify-start" onClick={() => track("inquiry_click", { channel: c.id })}><Icon size={20} strokeWidth={1.5} /> {c.label}</Button></li>
+                ); })}
               </ul>
             )}
           </div>
-          <aside className="lg:col-span-4 lg:col-start-9">
-            <div className="rounded-brand bg-pale-green p-6">
-              <h2 className="text-2xl">Please note</h2>
-              <p className="mt-3 text-charcoal/85">Please do not send medical histories or prescription details through any channel. For medical questions, speak with a licensed health professional.</p>
-            </div>
+          <aside className="border-t border-emerald pt-6 lg:col-span-4 lg:col-start-9">
+            <h2 className="text-2xl">Please note</h2>
+            <p className="mt-3 text-charcoal/85">Please do not send medical histories or prescription details through any channel. For medical questions, speak with a licensed health professional.</p>
             {ORG.address && <p className="mt-6 text-charcoal/85">{ORG.address}</p>}
           </aside>
         </div>

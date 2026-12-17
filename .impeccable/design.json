@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T02:37:30Z",
+  "title": "Design System: Omnia Bio Wellness",
+  "extensions": {
+    "colorMeta": {
+      "emerald": {
+        "role": "primary",
+        "displayName": "Deep Emerald",
+        "canonical": "#064E45",
+        "tonalRamp": [
+          "#013630",
+          "#165048",
+          "#2e6b62",
+          "#4a877c",
+          "#68a398",
+          "#89bfb5",
+          "#addbd2",
+          "#d4f7f0"
+        ]
+      },
+      "forest": {
+        "role": "secondary",
+        "displayName": "Forest",
+        "canonical": "#0B6255",
+        "tonalRamp": [
+          "#00382e",
+          "#005247",
+          "#206d60",
+          "#3e897b",
+          "#5ea597",
+          "#81c1b3",
+          "#a7ddd1",
+          "#d0f9ef"
+        ]
+      },
+      "teal": {
+        "role": "tertiary",
+        "displayName": "Reef Teal",
+        "canonical": "#248F85",
+        "tonalRamp": [
+          "#003933",
+          "#00544c",
+          "#007067",
+          "#1f8c82",
+          "#49a89e",
+          "#71c4ba",
+          "#9ae0d7",
+          "#c7fbf3"
+        ]
+      },
+      "mint": {
+        "role": "neutral",
+        "displayName": "Mint",
+        "canonical": "#B7DDD3",
+        "tonalRamp": [
+          "#1a332e",
+          "#2e4d46",
+          "#45675f",
+          "#5f827a",
+          "#7b9e95",
+          "#9abbb2",
+          "#bbd7d0",
+          "#dff4ee"
+        ]
+      },
+      "pale-green": {
+        "role": "neutral",
+        "displayName": "Pale Green",
+        "canonical": "#F0F5EC",
+        "tonalRamp": [
+          "#2c2f29",
+          "#434741",
+          "#5d6159",
+          "#777c74",
+          "#93978f",
+          "#b0b4ac",
+          "#ced1cb",
+          "#edefea"
+        ]
+      },
+      "off-white": {
+        "role": "neutral",
+        "displayName": "Off White",
+        "canonical": "#F7F9F7",
+        "tonalRamp": [
+          "#2d2e2d",
+          "#454645",
+          "#5e605e",
+          "#797a79",
+          "#949694",
+          "#b1b3b1",
+          "#cfd0cf",
+          "#eeefee"
+        ]
+      },
+      "charcoal": {
+        "role": "neutral",
+        "displayName": "Green Charcoal",
+        "canonical": "#202B29",
+        "tonalRamp": [
+          "#27302e",
+          "#3e4846",
+          "#566260",
+          "#707d7b",
+          "#8c9996",
+          "#a9b5b3",
+          "#c8d3d1",
+          "#e8f0ef"
+        ]
+      },
+      "silver": {
+        "role": "neutral",
+        "displayName": "Silver Mist",
+        "canonical": "#DDE5E2",
+        "tonalRamp": [
+          "#2a2f2d",
+          "#414745",
+          "#5a615e",
+          "#757c79",
+          "#909895",
+          "#adb4b2",
+          "#ccd2cf",
+          "#ebf0ee"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#2e2e2e",
+          "#464646",
+          "#5f5f5f",
+          "#7a7a7a",
+          "#959595",
+          "#b2b2b2",
+          "#d0d0d0",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero and page titles (h1)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles (h2)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles and sub-headings (h3)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, 16px Inter."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Introductory paragraphs under headings."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, navigation, field labels."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Prices in Funnel Display with tabular figures."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-contact",
+        "value": "0 8px 24px -6px rgba(6,78,69,0.55)",
+        "purpose": "The round floating contact button only."
+      },
+      {
+        "name": "drawer-edge",
+        "value": "-12px 0 32px -12px rgba(32,43,41,0.35)",
+        "purpose": "The bag drawer's leading edge."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-soft",
+        "value": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+        "purpose": "Shared easing for every authored transition."
+      },
+      {
+        "name": "rise",
+        "value": "900ms ease-out-soft, staggered 0, 140, 280ms",
+        "purpose": "Hero headline, body and actions entering."
+      },
+      {
+        "name": "page-enter",
+        "value": "260ms opacity fade",
+        "purpose": "Route change."
+      },
+      {
+        "name": "accordion",
+        "value": "260ms open, 220ms close",
+        "purpose": "FAQ height animation."
+      },
+      {
+        "name": "drawer",
+        "value": "340ms in, 240ms out",
+        "purpose": "Bag drawer slide."
+      },
+      {
+        "name": "overlay",
+        "value": "240ms in, 200ms out",
+        "purpose": "Dialog scrim fade."
+      },
+      {
+        "name": "control-transition",
+        "value": "200ms colors",
+        "purpose": "Button hover and focus feedback."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "min-420",
+        "value": "420px"
+      },
+      {
+        "name": "min-480",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default action: emerald fill, white label, forest on hover.",
+      "html": "<button class=\"ds-btn-primary\">Explore collection</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:4px;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .2s,color .2s;background:#064e45;color:#fff;border:0;}.ds-btn-primary:hover{background:#0b6255;}.ds-btn-primary:focus-visible{outline:3px solid #0b6255;outline-offset:3px;}.ds-btn-primary:active{background:#064e45;}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on white: emerald hairline, fills emerald on hover.",
+      "html": "<button class=\"ds-btn-outline\">About Omnia</button>",
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:4px;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .2s,color .2s;background:transparent;color:#064e45;border:1px solid #064e45;}.ds-btn-outline:hover{background:#064e45;color:#fff;}.ds-btn-outline:focus-visible{outline:3px solid #0b6255;outline-offset:3px;}"
+    },
+    {
+      "name": "Light Button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Action on an emerald band: white fill, mint on hover.",
+      "html": "<div style=\"background:#064e45;padding:16px\"><button class=\"ds-btn-light\">Message us</button></div>",
+      "css": ".ds-btn-light{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:4px;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .2s,color .2s;background:#fff;color:#064e45;border:0;}.ds-btn-light:hover{background:#b7ddd3;}.ds-btn-light:focus-visible{outline:3px solid #b7ddd3;outline-offset:3px;}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "48px field with a 4px radius and a mid-contrast border that is itself the boundary.",
+      "html": "<label class=\"ds-label\">Search products</label><input class=\"ds-input\" type=\"search\" placeholder=\"Search products\">",
+      "css": ".ds-label{display:block;margin-bottom:6px;font:600 13px Inter,sans-serif;color:#064e45;}.ds-input{min-height:48px;width:100%;box-sizing:border-box;border-radius:4px;border:1px solid color-mix(in srgb,#202b29 60%,white);background:#fff;padding:0 16px;font:400 16px Inter,sans-serif;caret-color:#0b6255;}.ds-input::placeholder{color:color-mix(in srgb,#202b29 62%,white);}.ds-input:focus-visible{outline:3px solid #0b6255;outline-offset:3px;}"
+    },
+    {
+      "name": "Primary Navigation Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Inter 500 link with a 2px emerald underline that scales in from the left when active.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-a ds-active\" href=\"#\">Home</a><a class=\"ds-nav-a\" href=\"#\">Shop</a><a class=\"ds-nav-a\" href=\"#\">Quality</a></nav>",
+      "css": ".ds-nav{display:flex;gap:32px;}.ds-nav-a{position:relative;padding:8px 0;font:500 15px Inter,sans-serif;color:#202b29;text-decoration:none;transition:color .2s;}.ds-nav-a::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#064e45;transform:scaleX(0);transform-origin:left;transition:transform .2s;}.ds-nav-a:hover{color:#0b6255;}.ds-active{color:#064e45;}.ds-active::after{transform:scaleX(1);}.ds-nav-a:focus-visible{outline:3px solid #0b6255;outline-offset:3px;}"
+    },
+    {
+      "name": "Category Chip",
+      "kind": "chip",
+      "refersTo": "chip-category",
+      "description": "44px filter link with a silver border that darkens to emerald on hover.",
+      "html": "<a class=\"ds-chip\" href=\"#\">Category</a>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #dde5e2;border-radius:4px;font:500 14px Inter,sans-serif;color:#202b29;text-decoration:none;}.ds-chip:hover{border-color:#064e45;}.ds-chip:focus-visible{outline:3px solid #0b6255;outline-offset:3px;}"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "product-card",
+      "description": "Unframed 4:5 image, forest category line, display-face name, two-line description, display-face price.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-ph\"><span class=\"ds-ph-n\">Sample product</span><span class=\"ds-ph-s\">Image coming soon</span></div><p class=\"ds-cat\">Category</p><h3 class=\"ds-name\">Sample product</h3><p class=\"ds-desc\">A short description of the product.</p><p class=\"ds-price\">Price on request</p></article>",
+      "css": ".ds-card{max-width:280px;font-family:Inter,sans-serif;}.ds-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:4/5;border:1px solid #dde5e2;background:#f0f5ec;text-align:center;}.ds-ph-n{font:500 24px/1.2 'Funnel Display Variable','Helvetica Neue',Arial,sans-serif;color:#064e45;}.ds-ph-s{font:500 12px Inter,sans-serif;color:#0b6255;}.ds-cat{margin:16px 0 0;font-size:14px;color:#0b6255;}.ds-name{margin:2px 0 0;font:500 24px/1.2 'Funnel Display Variable','Helvetica Neue',Arial,sans-serif;letter-spacing:-.02em;color:#064e45;}.ds-name:hover{color:#0b6255;}.ds-desc{margin:8px 0 0;font-size:15px;color:rgba(32,43,41,.8);}.ds-price{margin:16px 0 0;font:500 16px Inter,sans-serif;color:rgba(32,43,41,.8);}"
+    },
+    {
+      "name": "Verification Label",
+      "kind": "custom",
+      "refersTo": "verification-label",
+      "description": "Signature component: a dispensary-style record with an emerald header bar and ruled field rows.",
+      "html": "<figure class=\"ds-vl\"><figcaption class=\"ds-vl-h\"><span class=\"ds-vl-t\">Verification record</span><span class=\"ds-vl-b\">Omnia Bio Wellness</span></figcaption><dl class=\"ds-vl-d\"><div class=\"ds-vl-r\"><dt>Field</dt><dd>Value</dd></div><div class=\"ds-vl-r\"><dt>Field</dt><dd>Value</dd></div></dl><p class=\"ds-vl-n\">Illustrative fields.</p></figure>",
+      "css": ".ds-vl{margin:0;border:1px solid #064e45;border-radius:4px;background:#fff;font-family:Inter,sans-serif;max-width:420px;}.ds-vl-h{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 16px;background:#064e45;border-bottom:1px solid #064e45;color:#fff;}.ds-vl-t{font:500 18px 'Funnel Display Variable','Helvetica Neue',Arial,sans-serif;}.ds-vl-b{font:600 12px Inter,sans-serif;color:#b7ddd3;}.ds-vl-d{margin:0;}.ds-vl-r{display:grid;grid-template-columns:160px 1fr;gap:16px;padding:12px 16px;border-bottom:1px solid #dde5e2;}.ds-vl-r dt{font:500 14px Inter,sans-serif;color:#0b6255;}.ds-vl-r dd{margin:0;font:500 15px Inter,sans-serif;color:#202b29;}.ds-vl-n{margin:0;padding:12px 16px;border-top:1px solid #dde5e2;background:#f7f9f7;font-size:12px;color:rgba(32,43,41,.8);}"
+    },
+    {
+      "name": "Ledger",
+      "kind": "custom",
+      "refersTo": "ledger",
+      "description": "Ruled two-column term and statement list that replaces equal-card grids.",
+      "html": "<dl class=\"ds-ledger\"><div class=\"ds-lr\"><dt>Quality focus</dt><dd>A statement of the value in one or two sentences.</dd></div><div class=\"ds-lr\"><dt>Transparency</dt><dd>A statement of the value in one or two sentences.</dd></div></dl>",
+      "css": ".ds-ledger{margin:0;border-top:1px solid #dde5e2;font-family:Inter,sans-serif;}.ds-lr{display:grid;grid-template-columns:5fr 6fr;gap:32px;padding:36px 0;border-bottom:1px solid #dde5e2;}.ds-lr dt{font:500 36px/1.04 'Funnel Display Variable','Helvetica Neue',Arial,sans-serif;letter-spacing:-.028em;color:#064e45;}.ds-lr dd{margin:0;font-size:19px;line-height:1.65;color:rgba(32,43,41,.85);}"
+    },
+    {
+      "name": "FAQ Accordion Item",
+      "kind": "custom",
+      "refersTo": "accordion",
+      "description": "Display-face question between silver rules with a plus that rotates 45 degrees when open.",
+      "html": "<div class=\"ds-acc\"><button class=\"ds-acc-t\" aria-expanded=\"false\">Question text<svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0b6255\" stroke-width=\"1.5\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button></div>",
+      "css": ".ds-acc{border-top:1px solid #dde5e2;border-bottom:1px solid #dde5e2;}.ds-acc-t{display:flex;width:100%;min-height:56px;align-items:center;justify-content:space-between;gap:24px;padding:20px 0;background:none;border:0;text-align:left;font:500 24px/1.2 'Funnel Display Variable','Helvetica Neue',Arial,sans-serif;color:#064e45;cursor:pointer;}.ds-acc-t:focus-visible{outline:3px solid #0b6255;outline-offset:3px;}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Small 4px-radius status tag, pale green on forest or emerald on white.",
+      "html": "<span class=\"ds-badge\">Sample</span> <span class=\"ds-badge ds-badge-d\">Sample</span>",
+      "css": ".ds-badge{display:inline-block;padding:4px 10px;border-radius:4px;background:#f0f5ec;color:#0b6255;font:600 12px/1.5 Inter,sans-serif;}.ds-badge-d{background:#064e45;color:#fff;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Glass on Still Water",
+    "overview": "Omnia is a clear glass vessel on still water: pale, exact, and quiet. The interface behaves like a laboratory label set in editorial type, where structure comes from ruled lines and emerald ground rather than decoration, and trust is carried by evidence laid out plainly. One authored moment, the live glass molecule over water in the hero, supplies all the atmosphere; every other surface is still, white and typographic.",
+    "keyCharacteristics": [
+      "White grounds with a single Pale Green band and Emerald bands that continue the hero water",
+      "Funnel Display headings at weight 500 with tight negative tracking, Inter for everything operable",
+      "Hairline Silver rules replace cards, boxes and shadows",
+      "4px radius, 48px controls, sentence-case Inter 600 buttons",
+      "Verification Label as the signature component",
+      "Motion limited to the hero, working feedback, and page and accordion transitions; reduced motion respected"
+    ],
+    "rules": [
+      {
+        "name": "The Verified Surface Rule",
+        "body": "Information appears as a record, never as a claim: evidence is set in ruled rows (Verification Label, Ledger), and anything unverified is absent rather than softened.",
+        "section": "colors"
+      },
+      {
+        "name": "The Teal Is Decoration Rule",
+        "body": "Reef Teal (#248F85) is for large type, rules, scrollbars and decoration only. Small text uses Forest (#0B6255) or Emerald.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rules Not Boxes Rule",
+        "body": "Structure comes from 1px silver hairlines between rows, never from stacked cards, side stripes or tinted panels.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Authored Moment Rule",
+        "body": "The hero glass molecule is the only authored motion. Everything else is a 200 to 340ms functional transition, and reduced motion collapses all of it.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Display Face Is for Names Rule",
+        "body": "Funnel Display carries headings, product names, prices and ledger terms; Inter carries everything a visitor reads or operates.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do use Emerald (#064E45) for primary buttons, headings and the footer ground, with Forest (#0B6255) as the hover and link color.",
+      "Do keep every control at 48px minimum height with a 4px radius, and sentence-case labels in Inter 600.",
+      "Do set headings in Funnel Display weight 500 with negative tracking (-0.028em), balanced wrapping.",
+      "Do separate rows and sections with 1px Silver (#DDE5E2) rules, and let the single Pale Green (#F0F5EC) band break the white rhythm.",
+      "Do show the 3px Forest focus ring (Mint on dark grounds via .on-dark) on every interactive element.",
+      "Do use 96px desktop and 64px mobile section padding inside a 1280px container.",
+      "Do render a missing product image as the Pale Green placeholder tile with the product name and Image coming soon."
+    ],
+    "donts": [
+      "Don't add eyebrows, kickers, numbered sections or gradient text.",
+      "Don't build glass cards, backdrop blur, or colored side stripes; the glass belongs only to the hero shader.",
+      "Don't use Reef Teal (#248F85) for small text.",
+      "Don't introduce a color outside the nine brand tokens; Tailwind's default palette is reset.",
+      "Don't use the client reference image anywhere; the hero is the original shader and its posters.",
+      "Don't use uppercase button labels; the only spaced caps is the Bio Wellness wordmark lockup in the logo, which is a brand lockup and not a pattern for labels.",
+      "Don't add hard offset shadows; depth is hairlines, with one soft shadow reserved for the floating contact button and the bag drawer.",
+      "Don't use em or en dashes in copy."
+    ]
+  }
+}

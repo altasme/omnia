@@ -1,6 +1,6 @@
 import { FAQS, SEO } from "../data/content";
 import { Seo } from "../components/layout/Seo";
-import { PageHero } from "../components/sections/HeroSection";
+import { PageHeader } from "../components/sections/PageHeader";
 import { FAQAccordion } from "../components/sections/FAQAccordion";
 import { CTASection } from "../components/sections/CTASection";
 import { Badge } from "../components/ui/Badge";
@@ -9,7 +9,7 @@ export function Component() {
   return (
     <>
       <Seo {...SEO.pages.faqs} path="/faqs" />
-      <PageHero eyebrow="FAQS" title="Frequently Asked Questions.">Plain answers to common questions. <span className="ml-1 align-middle"><Badge>Draft answers</Badge></span></PageHero>
+      <PageHeader title="Frequently Asked Questions." trail={[{ label: "FAQs" }]}>Plain answers to common questions. <span className="ml-1 align-middle"><Badge>Draft answers</Badge></span></PageHeader>
       <div className="container-x section space-y-16">
         {FAQS.map((g, gi) => (
           <section key={g.title} aria-labelledby={`g${gi}`} className="grid gap-6 lg:grid-cols-12">
@@ -18,7 +18,7 @@ export function Component() {
           </section>
         ))}
       </div>
-      <CTASection title="Still have a question?" cta={{ label: "GET IN TOUCH", to: "/contact" }} />
+      <CTASection title="Still have a question?" cta={{ label: "Get in touch", to: "/contact" }} />
     </>
   );
 }

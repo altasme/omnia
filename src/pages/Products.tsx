@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLoaderData, useLocation, useSearchParams } from "react-router-dom";
-import { Search, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { SEO } from "../data/content";
 import { listProducts, getCategories } from "../data/catalog";
 import type { Product, SortKey } from "../data/types";
 import { isSortKey, searchProducts, SORT_OPTIONS } from "../lib/search";
 import { track } from "../lib/analytics";
+import { hasChannels } from "../lib/cta";
 import { Seo } from "../components/layout/Seo";
-import { PageHero } from "../components/sections/HeroSection";
+import { PageHeader } from "../components/sections/PageHeader";
 import { ProductGrid } from "../components/catalog/ProductGrid";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
-import { hasChannels } from "../lib/cta";
 
 export const loader = async () => ({ all: await listProducts(), categories: await getCategories() });
 
@@ -28,7 +28,7 @@ export function Component() {
   const sort: SortKey = hydrated && isSortKey(sortParam) ? sortParam : "featured";
 
   const [text, setText] = useState("");
-  useEffect(() => { if (hydrated) setText(params.get("q") ?? ""); }, [hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (hydrated) setText(params.get("q") ?? ""); }, [hydrated, params]);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => { if (hydrated && hash === "#search") input.current?.focus(); }, [hydrated, hash]);
 
@@ -44,50 +44,66 @@ export function Component() {
   }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(() => searchProducts(all, { q, category, sort }), [all, q, category, sort]);
+  const counts = useMemo(() => Object.fromEntries(categories.map((c) => [c, all.filter((p) => p.category === c).length])), [all, categories]);
   const filtered = !!(q || category);
-  const pill = (active: boolean) => `min-h-11 rounded-brand border px-4 text-sm font-medium transition-colors ${active ? "border-emerald bg-emerald text-white" : "border-silver bg-white text-charcoal hover:border-emerald"}`;
+  const clear = () => { setText(""); setParams({}, { replace: true }); };
+  const cat = (active: boolean) => `flex min-h-11 w-full items-center justify-between rounded-brand px-3 text-left text-[0.9375rem] ${active ? "bg-emerald font-semibold text-white" : "text-charcoal hover:bg-pale-green"}`;
+
+  const filters = (
+    <div className="space-y-8">
+      <div>
+        <label htmlFor="search" className="field-label">Search</label>
+        <div className="relative">
+          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-forest" aria-hidden="true" />
+          <input id="search" ref={input} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search products" autoComplete="off" className="input pl-11" />
+        </div>
+      </div>
+      {categories.length > 0 && (
+        <div role="group" aria-labelledby="cat-h">
+          <h2 id="cat-h" className="field-label">Category</h2>
+          <ul className="space-y-1">
+            <li><button type="button" className={cat(!category)} aria-pressed={!category} onClick={() => update({ category: "" })}>All products <span className="tabular-nums opacity-80">{all.length}</span></button></li>
+            {categories.map((c) => <li key={c}><button type="button" className={cat(category === c)} aria-pressed={category === c} onClick={() => update({ category: c })}>{c} <span className="tabular-nums opacity-80">{counts[c]}</span></button></li>)}
+          </ul>
+        </div>
+      )}
+      <div>
+        <label htmlFor="sort" className="field-label">Sort by</label>
+        <select id="sort" value={sort} onChange={(e) => update({ sort: e.target.value })} className="input">{SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+      </div>
+    </div>
+  );
 
   return (
     <>
       <Seo {...SEO.pages.products} path="/products" />
-      <PageHero eyebrow="THE COLLECTION" title="Our Collection.">Every product here has had its information verified before it appears.</PageHero>
+      <PageHeader compact title="Shop the collection." trail={[{ label: "Shop" }]}>Every product here has had its information verified before it appears.</PageHeader>
       <section className="bg-white">
-        <div className="container-x section">
+        <div className="container-x py-8 md:py-10">
           {all.length === 0 ? (
-            <EmptyState title="Our collection is being prepared.">{hasChannels() ? <Button to="/contact">CONTACT US</Button> : <Button to="/contact">CONTACT</Button>}</EmptyState>
+            <EmptyState title="Our collection is being prepared." body="Products are listed here once their information has been verified.">
+              <Button to="/contact">{hasChannels() ? "Ask about upcoming products" : "Contact us"}</Button>
+            </EmptyState>
           ) : (
-            <>
-              <div className="mb-10 grid gap-5 lg:grid-cols-12 lg:items-end">
-                <div className="lg:col-span-5">
-                  <label htmlFor="search" className="eyebrow mb-2 block">Search</label>
-                  <div className="relative">
-                    <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-forest" aria-hidden="true" />
-                    <input id="search" ref={input} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search products" autoComplete="off"
-                      className="min-h-12 w-full rounded-brand border border-charcoal/60 bg-white pl-11 pr-4 text-base placeholder:text-charcoal/60" />
-                  </div>
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+              <aside className="lg:col-span-3" aria-label="Filters">
+                <details className="group lg:hidden" open={filtered || undefined}>
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-brand border border-emerald px-4 font-semibold text-emerald"><span className="inline-flex items-center gap-2"><SlidersHorizontal size={18} /> Search, filter and sort</span><span className="text-sm font-normal">{filtered ? "Filters on" : ""}</span></summary>
+                  <div className="pt-6">{filters}</div>
+                </details>
+                <div className="sticky top-28 hidden lg:block">{filters}</div>
+              </aside>
+              <div className="lg:col-span-9">
+                <div className="mb-8 flex flex-wrap items-center gap-3 border-b border-silver pb-4">
+                  <p className="mr-auto text-[0.9375rem] font-medium" aria-live="polite">{results.length} {results.length === 1 ? "product" : "products"}</p>
+                  {q && <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-brand border border-silver px-3 text-sm" onClick={() => { setText(""); update({ q: "" }); }}>Search: {q} <X size={14} aria-label="Remove search filter" /></button>}
+                  {category && <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-brand border border-silver px-3 text-sm" onClick={() => update({ category: "" })}>{category} <X size={14} aria-label="Remove category filter" /></button>}
                 </div>
-                <div className="lg:col-span-3 lg:col-start-10">
-                  <label htmlFor="sort" className="eyebrow mb-2 block">Sort</label>
-                  <select id="sort" value={sort} onChange={(e) => update({ sort: e.target.value })} className="min-h-12 w-full rounded-brand border border-charcoal/60 bg-white px-3 text-base">
-                    {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                  </select>
-                </div>
-                {categories.length > 0 && (
-                  <div className="lg:col-span-12" role="group" aria-label="Filter by category">
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" className={pill(!category)} aria-pressed={!category} onClick={() => update({ category: "" })}>All</button>
-                      {categories.map((c) => <button key={c} type="button" className={pill(category === c)} aria-pressed={category === c} onClick={() => update({ category: c })}>{c}</button>)}
-                    </div>
-                  </div>
+                {results.length ? <ProductGrid products={results} /> : (
+                  <EmptyState title="No products match." body="Try a different search or category."><Button variant="outline" onClick={clear}><X size={16} /> Clear filters</Button></EmptyState>
                 )}
               </div>
-              <p className="mb-8 text-sm text-charcoal/80" aria-live="polite">{results.length} {results.length === 1 ? "product" : "products"}{filtered ? " found" : ""}</p>
-              {results.length ? <ProductGrid products={results} /> : (
-                <EmptyState title="No products match." body="Try a different search or category.">
-                  <Button variant="outline" onClick={() => { setText(""); setParams({}, { replace: true }); }}><X size={16} /> CLEAR FILTERS</Button>
-                </EmptyState>
-              )}
-            </>
+            </div>
           )}
         </div>
       </section>

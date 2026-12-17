@@ -1,40 +1,36 @@
-import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Search } from "lucide-react";
 import { NAV } from "../../data/content";
-import { Button } from "../ui/Button";
 import { AccountSlot, BagSlot } from "../ui/Slots";
+import { AnnouncementBar } from "./AnnouncementBar";
+import { HeaderSearch } from "./HeaderSearch";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
   return (
-    <header className={`sticky top-0 z-40 bg-white/95 transition-shadow duration-300 ${scrolled ? "shadow-[0_1px_0_var(--color-silver)]" : ""}`}>
-      <div className="container-x flex h-[72px] items-center justify-between gap-6 lg:h-[88px]">
-        <Logo size={52} />
-        <nav aria-label="Primary" className="hidden items-center gap-9 lg:flex">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === "/"}
-              className={({ isActive }) => `relative py-2 text-[0.9375rem] font-medium text-charcoal transition-colors hover:text-forest after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-forest after:transition-transform ${isActive ? "text-emerald after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"}`}>
-              {n.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="flex items-center gap-1">
-          <AccountSlot />
-          <BagSlot />
-          <Link to="/products#search" aria-label="Search products" className="grid size-12 place-items-center text-emerald lg:hidden"><Search size={22} strokeWidth={1.5} /></Link>
-          <div className="hidden lg:block"><Button to="/contact">CONTACT US</Button></div>
+    <>
+      <AnnouncementBar />
+      <header className="sticky top-0 z-40 border-b border-silver bg-white">
+        <div className="container-x grid h-[76px] grid-cols-[auto_1fr_auto] items-center gap-3 lg:h-[84px] lg:grid-cols-[auto_auto_1fr_auto] lg:gap-10">
           <div className="lg:hidden"><MobileMenu /></div>
+          <div className="justify-self-center lg:justify-self-start"><Logo size={60} /></div>
+          <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
+            {NAV.map((n) => (
+              <NavLink key={n.to} to={n.to} end={n.to === "/"}
+                className={({ isActive }) => `relative py-2 text-[0.9375rem] font-medium transition-colors hover:text-forest after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-emerald after:transition-transform after:origin-left ${isActive ? "text-emerald after:scale-x-100" : "text-charcoal after:scale-x-0"}`}>
+                {n.label === "Products" ? "Shop" : n.label}
+              </NavLink>
+            ))}
+          </nav>
+          <HeaderSearch className="hidden max-w-md justify-self-end lg:block lg:w-full" />
+          <div className="flex items-center justify-self-end"><AccountSlot /><MobileSearchLink /><BagSlot /></div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
+}
+
+function MobileSearchLink() {
+  return <Link to="/products#search" aria-label="Search products" className="grid size-12 place-items-center text-emerald lg:hidden"><Search size={22} strokeWidth={1.6} /></Link>;
 }

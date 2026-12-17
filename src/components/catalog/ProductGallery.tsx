@@ -15,7 +15,7 @@ export function ProductGallery({ product: p }: { product: Product }) {
           <img src={img.url} alt={img.alt} width={1000} height={1250} className="aspect-[4/5] w-full cursor-zoom-in object-cover" />
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-charcoal/80" />
+          <Dialog.Overlay className="overlay fixed inset-0 z-50 bg-charcoal/80" />
           <Dialog.Content className="on-dark fixed inset-4 z-50 grid place-items-center md:inset-10" aria-describedby={undefined}>
             <Dialog.Title className="sr-only">{p.name}</Dialog.Title>
             <img src={img.url} alt={img.alt} className="max-h-full max-w-full rounded-brand bg-white object-contain" />

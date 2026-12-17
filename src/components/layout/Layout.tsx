@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { CartProvider } from "../cart/CartProvider";
+import { MiniBag } from "../cart/MiniBag";
 import { Footer } from "./Footer";
 import { FloatingMessenger } from "./FloatingMessenger";
 import { Navbar } from "./Navbar";
@@ -16,6 +17,7 @@ export default function Layout() {
       <main id="main" className="min-h-[60vh] pb-0"><PageTransition><Outlet /></PageTransition></main>
       <Footer />
       <FloatingMessenger />
+      <MiniBag />
     </CartProvider>
   );
 }

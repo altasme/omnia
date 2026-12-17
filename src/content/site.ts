@@ -47,21 +47,24 @@ export const HOME = {
   hero: {
     title: "Advancing Wellness Through Science and Innovation.",
     body: "Discover Omnia Bio Wellness, where a commitment to quality, thoughtful product presentation, and a modern perspective on wellness come together.",
-    primary: { label: "EXPLORE COLLECTION", to: "/products" },
-    secondary: { label: "ABOUT OMNIA", to: "/about" },
+    primary: { label: "Shop the collection", to: "/products" },
+    secondary: { label: "About Omnia", to: "/about" },
   },
+  trust: [
+    { title: "Verified before listed", body: "A product appears only after its regulatory evidence is on file." },
+    { title: "Order by message", body: "Send your order through Messenger, WhatsApp or email." },
+    { title: "Confirmed with you", body: "Availability, the final amount and delivery are confirmed by Omnia." },
+  ] satisfies Value[],
   intro: {
-    eyebrow: "ABOUT OMNIA",
     title: "A Modern Perspective on Wellness.",
     columns: [
       "Omnia Bio Wellness brings a considered, science-minded point of view to the way wellness is presented. We believe people deserve information that is clear, honest, and offered with care.",
-      "This site is a place to learn how we think and, as our collection is prepared, to explore products whose information has been verified.",
+      "This site is a place to learn how we think and to shop products whose information has been verified.",
     ],
-    cta: { label: "LEARN MORE", to: "/about" },
+    cta: { label: "Learn more", to: "/about" },
   },
-  collection: { eyebrow: "THE COLLECTION", title: "Discover the Omnia Collection.", cta: { label: "VIEW ALL PRODUCTS", to: "/products" } },
+  collection: { title: "Discover the Omnia Collection.", cta: { label: "View all products", to: "/products" }, emptyTitle: "Our collection is being prepared.", emptyBody: "Products are listed here once their information has been verified. Ask us about what is coming." },
   values: {
-    eyebrow: "OUR APPROACH",
     title: "Guided by Quality. Inspired by Innovation.",
     items: [
       { title: "Quality Focus", body: "We aim to present everything with attention to detail and accuracy." },
@@ -70,15 +73,31 @@ export const HOME = {
     ] satisfies Value[],
   },
   transparency: {
-    eyebrow: "TRANSPARENCY",
     title: "A Commitment to Quality and Transparency.",
-    body: "We publish product information only once it has been verified. Where something has not been verified, we say less rather than more.",
-    cta: { label: "EXPLORE OUR STANDARDS", to: "/quality" },
+    body: "We publish product information only once it has been verified. Where something has not been verified, we say less rather than more. Every listed product carries a record like this one.",
+    checks: [
+      "Published by Omnia",
+      "Regulatory review approved",
+      "Classified as non-drug or over the counter",
+      "Not restricted",
+      "Evidence on file, with the authority, reference and date checked",
+    ],
+    never: "Prescription and investigational products are never listed.",
+    cta: { label: "Explore our standards", to: "/quality" },
+    labelRows: [
+      { field: "Product", value: "Your product's name" },
+      { field: "Listing", value: "Published" },
+      { field: "Regulatory review", value: "Approved" },
+      { field: "Classification", value: "Non-drug or over the counter" },
+      { field: "Restricted", value: "No" },
+      { field: "Evidence on file", value: "Authority, reference, date checked" },
+    ],
+    labelNote: "Illustration of the fields. The real record appears on each product page.",
   },
   // C4: approved educational cards only. Empty hides the whole section.
-  knowledge: { eyebrow: "LEARN", title: "Knowledge Through Innovation.", items: [] as { title: string; body: string; to: string }[] },
-  faq: { eyebrow: "FAQS", title: "Questions, answered plainly.", cta: { label: "VIEW ALL FAQs", to: "/faqs" }, count: 4 },
-  cta: { title: "Discover Omnia Bio Wellness.", body: "Questions about Omnia, or about a product on this site? We would be glad to hear from you.", cta: { label: "GET IN TOUCH", to: "/contact" } },
+  knowledge: { title: "Knowledge Through Innovation.", items: [] as { title: string; body: string; to: string }[] },
+  faq: { title: "Questions, answered plainly.", cta: { label: "View all FAQs", to: "/faqs" }, count: 4 },
+  cta: { title: "Discover Omnia Bio Wellness.", body: "Questions about Omnia, or about a product on this site? We would be glad to hear from you.", cta: { label: "Get in touch", to: "/contact" } },
 };
 
 export const ABOUT = {
@@ -96,10 +115,10 @@ export const ABOUT = {
   values: [
     { title: "Quality", body: "Careful attention to detail in how we select, describe, and present." },
     { title: "Transparency", body: "Verified information only, and plain words about what we do not yet know." },
-    { title: "Innovation", body: "A forward looking, science minded curiosity about what wellness can become." },
+    { title: "Innovation", body: "A forward-looking, science-minded curiosity about what wellness can become." },
     { title: "Customer Commitment", body: "Courteous, clear, and unhurried answers to your questions." },
   ] satisfies Value[],
-  cta: { title: "We would like to hear from you.", cta: { label: "CONTACT US", to: "/contact" } },
+  cta: { title: "We would like to hear from you.", cta: { label: "Contact us", to: "/contact" } },
 };
 
 export const QUALITY = {
@@ -125,7 +144,7 @@ export const FAQS: FaqGroup[] = [
   {
     title: "About Omnia",
     items: [
-      { q: "What is Omnia Bio Wellness?", a: "Omnia Bio Wellness is a biotechnology and wellness brand with a focus on quality, transparency, and a modern, science minded perspective." },
+      { q: "What is Omnia Bio Wellness?", a: "Omnia Bio Wellness is a biotechnology and wellness brand with a focus on quality, transparency, and a modern, science-minded perspective." },
       { q: "How do I learn more about Omnia?", a: "Visit the About and Quality pages, or get in touch through the Contact page." },
     ],
   },

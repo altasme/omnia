@@ -1,13 +1,12 @@
-import { useLoaderData } from "react-router-dom";
-import { QUALITY, SEO } from "../data/content";
+import { Link, useLoaderData } from "react-router-dom";
+import { HOME, QUALITY, SEO } from "../data/content";
 import { getVerifiedDocuments } from "../data/catalog";
 import { Seo } from "../components/layout/Seo";
-import { PageHero } from "../components/sections/HeroSection";
-import { FeatureCard } from "../components/sections/FeatureCard";
+import { PageHeader } from "../components/sections/PageHeader";
+import { Ledger } from "../components/sections/Ledger";
 import { CTASection } from "../components/sections/CTASection";
+import { VerificationLabel } from "../components/catalog/VerificationLabel";
 import { Badge } from "../components/ui/Badge";
-import { Reveal } from "../components/ui/Reveal";
-import { Link } from "react-router-dom";
 
 type Doc = { product: string; slug: string; title: string; url: string };
 export const loader = async () => ({ docs: await getVerifiedDocuments() });
@@ -18,14 +17,24 @@ export function Component() {
   return (
     <>
       <Seo {...SEO.pages.quality} path="/quality" />
-      <PageHero eyebrow="QUALITY AND STANDARDS" title={q.title}>{q.intro}</PageHero>
-      <section aria-labelledby="qp-h" className="bg-white">
+      <PageHeader art title={q.title} trail={[{ label: "Quality and standards" }]}>{q.intro}</PageHeader>
+      <section aria-labelledby="qp-h" className="bg-pale-green">
         <div className="container-x section grid gap-8 lg:grid-cols-12">
-          <Reveal className="lg:col-span-4"><h2 id="qp-h">Our philosophy</h2>{q.philosophy.draft && <div className="mt-4"><Badge>Draft, pending approval</Badge></div>}</Reveal>
-          <Reveal className="lg:col-span-7 lg:col-start-6" delay={100}><p className="font-serif text-3xl leading-snug text-emerald md:text-4xl">{q.philosophy.body}</p></Reveal>
+          <div className="lg:col-span-4"><h2 id="qp-h">Our philosophy</h2>{q.philosophy.draft && <div className="mt-4"><Badge>Draft, pending approval</Badge></div>}</div>
+          <p className="font-display text-3xl leading-tight text-emerald md:text-5xl lg:col-span-7 lg:col-start-6">{q.philosophy.body}</p>
         </div>
       </section>
-      <section aria-labelledby="doc-h" className="bg-off-white">
+      <section aria-labelledby="rec-h" className="bg-white">
+        <div className="container-x section grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-6">
+            <h2 id="rec-h">What a listing requires</h2>
+            <p className="lead mt-6 max-w-xl text-charcoal/85">{HOME.transparency.never} Every other product must pass each check below before it appears on this site.</p>
+            <ul className="mt-6 list-disc space-y-2 pl-5">{HOME.transparency.checks.map((c) => <li key={c}>{c}</li>)}</ul>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8"><VerificationLabel rows={HOME.transparency.labelRows} note={HOME.transparency.labelNote} /></div>
+        </div>
+      </section>
+      <section aria-labelledby="doc-h" className="border-t border-silver bg-white">
         <div className="container-x section grid gap-8 lg:grid-cols-12">
           <h2 id="doc-h" className="lg:col-span-4">Documentation</h2>
           <div className="lg:col-span-7 lg:col-start-6">
@@ -37,18 +46,11 @@ export function Component() {
           </div>
         </div>
       </section>
-      {q.sourcing && (
-        <section aria-labelledby="src-h" className="bg-white"><div className="container-x section grid lg:grid-cols-12"><h2 id="src-h" className="lg:col-span-4">Sourcing</h2><p className="lead lg:col-span-7 lg:col-start-6">{q.sourcing}</p></div></section>
-      )}
-      <section aria-labelledby="tp-h" className="bg-white">
-        <div className="container-x section">
-          <h2 id="tp-h" className="max-w-xl">Transparency principles</h2>
-          <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {q.principles.map((v, i) => <Reveal key={v.title} delay={i * 80}><FeatureCard index={i + 1} title={v.title} body={v.body} /></Reveal>)}
-          </div>
-        </div>
+      {q.sourcing && <section aria-labelledby="src-h" className="bg-white"><div className="container-x section grid lg:grid-cols-12"><h2 id="src-h" className="lg:col-span-4">Sourcing</h2><p className="lead lg:col-span-7 lg:col-start-6">{q.sourcing}</p></div></section>}
+      <section aria-labelledby="tp-h" className="border-t border-silver bg-white">
+        <div className="container-x section"><h2 id="tp-h" className="mb-12 max-w-xl">Transparency principles</h2><Ledger items={q.principles} /></div>
       </section>
-      <CTASection title="Ask us how we know what we know." cta={{ label: "CONTACT US", to: "/contact" }} />
+      <CTASection title="Ask us how we know what we know." cta={{ label: "Contact us", to: "/contact" }} />
     </>
   );
 }

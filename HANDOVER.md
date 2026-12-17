@@ -5,7 +5,7 @@ Date: 2026-12-17 · Spec version: v1 · Preview URL: https://omnia-bio-wellness.
 - Routes (all prerendered): `/`, `/about`, `/products`, `/products/:slug`, `/cart`, `/checkout` (both noindex, not in sitemap), `/quality`, `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
 - A product can be added to the bag only if it is eligible, `inquiryApproved`, and has `priceCentavos`. A product without a price shows the inquiry button only.
 - Published products: **none**. The collection shows PH-03 "Our collection is being prepared." (G3 open).
-- Remaining placeholders: PH-02 (molecular line art on inner page heroes; the home hero uses the client banner), PH-03, PH-04 (will show per product without image), PH-05 (policy draft banners). PH-01 is closed (client logo in use). PH-06 samples exist only in preview builds.
+- Remaining placeholders: PH-03, PH-04 (will show per product without image), PH-05 (policy draft banners). PH-01 is closed (client logo in use). PH-06 samples exist only in preview builds.
 - Hidden until supplied: story, mission, vision (C1); educational cards (C4); sourcing (C5); legal name, address, social (C6); every contact channel (G2).
 
 ## 2. Run and deploy
@@ -72,7 +72,9 @@ Cloudflare account and Workers project: to be created by ALTAVENTURES. No creden
 - **Contact form:** the signed source scope has one. CORE has buttons instead (Appendix C-2). Confirm with the client.
 - **Privacy and Terms** drafts were updated for the bag and order-by-message. Needs approval (C7).
 - **Workers vs Pages:** see section 2.
-- Banner is 850px wide, so it is shown at most 1100px wide with faded edges. A higher resolution file would be sharper.
+- **Redesign (2026-12-17, Impeccable pass):** the visual system was rebuilt to read as a professional storefront and to remove template patterns. Decisions that differ from the spec, for the client to confirm: headings use Funnel Display instead of Cormorant Garamond; the header carries a search field and a bag, and the "CONTACT US" header button became a Contact link in the nav (Contact is still in the footer and as a call to action band); Products is labeled "Shop" in navigation; there is no ornamental eyebrow text or numbered section.
+- **Hero:** the client reference image is NOT used on the site (removed from `public/`). The hero is an original WebGL2 glass molecule over water (`src/components/hero/glassShader.ts`, no libraries). It pauses when off screen or hidden, lowers resolution on slow frames, and falls back to a still on reduced motion or without WebGL. The stills are rendered from the same shader, see `docs/hero-provenance.md`. It is original work inspired by the reference, not a copy.
+- **Performance not measured:** the live hero runs a fragment shader every frame. Check on a mid range Android phone before launch and reduce `uScale` quality steps if it drops frames.
 - Fonts are subset to Latin only.
 
 ## 10. Next steps

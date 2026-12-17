@@ -1,11 +1,9 @@
 import { ABOUT, SEO } from "../data/content";
 import { Seo } from "../components/layout/Seo";
-import { PageHero } from "../components/sections/HeroSection";
-import { SectionHeading } from "../components/sections/SectionHeading";
-import { FeatureCard } from "../components/sections/FeatureCard";
+import { PageHeader } from "../components/sections/PageHeader";
+import { Ledger } from "../components/sections/Ledger";
 import { CTASection } from "../components/sections/CTASection";
 import { Badge } from "../components/ui/Badge";
-import { Reveal } from "../components/ui/Reveal";
 
 export function Component() {
   const a = ABOUT;
@@ -13,25 +11,20 @@ export function Component() {
   return (
     <>
       <Seo {...SEO.pages.about} path="/about" />
-      <PageHero eyebrow="ABOUT OMNIA" title={a.title}>{a.intro}</PageHero>
+      <PageHeader art title={a.title} trail={[{ label: "About" }]}>{a.intro}</PageHeader>
       {narrative.filter(([, t]) => t).map(([h, t]) => (
         <section key={h} className="bg-white"><div className="container-x section grid lg:grid-cols-12"><h2 className="lg:col-span-4">{h}</h2><p className="lead lg:col-span-7 lg:col-start-6">{t}</p></div></section>
       ))}
-      <section aria-labelledby="phil-h" className="bg-white">
+      <section aria-labelledby="phil-h" className="bg-pale-green">
         <div className="container-x section grid gap-8 lg:grid-cols-12">
-          <Reveal className="lg:col-span-4">
-            <h2 id="phil-h">{a.philosophy.title}</h2>
-            {a.philosophy.draft && <div className="mt-4"><Badge>Draft, pending approval</Badge></div>}
-          </Reveal>
-          <Reveal className="lg:col-span-7 lg:col-start-6" delay={100}><p className="font-serif text-3xl leading-snug text-emerald md:text-4xl">{a.philosophy.body}</p></Reveal>
+          <div className="lg:col-span-4"><h2 id="phil-h">{a.philosophy.title}</h2>{a.philosophy.draft && <div className="mt-4"><Badge>Draft, pending approval</Badge></div>}</div>
+          <p className="font-display text-3xl leading-tight text-emerald md:text-5xl lg:col-span-7 lg:col-start-6">{a.philosophy.body}</p>
         </div>
       </section>
-      <section aria-labelledby="values-h" className="bg-off-white">
+      <section aria-labelledby="values-h" className="bg-white">
         <div className="container-x section">
-          <SectionHeading eyebrow="WHAT WE VALUE" title="Four values we hold to." as="h2" />
-          <div className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {a.values.map((v, i) => <Reveal key={v.title} delay={i * 80}><FeatureCard index={i + 1} title={v.title} body={v.body} /></Reveal>)}
-          </div>
+          <h2 id="values-h" className="mb-12 max-w-2xl">Four values we hold to.</h2>
+          <Ledger grid items={a.values} />
         </div>
       </section>
       <CTASection title={a.cta.title} cta={a.cta.cta} />

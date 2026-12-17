@@ -1,17 +1,24 @@
 import { Button } from "../ui/Button";
-import { MolecularMotif } from "../ui/MolecularMotif";
-import { SectionCurve } from "./SectionCurve";
+import { getChannels } from "../../lib/cta";
 
+// Closing band. Offers the live channels directly when they exist, otherwise the contact page.
 export function CTASection({ title, body, cta }: { title: string; body?: string; cta: { label: string; to: string } }) {
+  const channels = getChannels().filter((c) => c.id !== "facebook").slice(0, 2);
   return (
-    <section aria-labelledby="cta-h">
-      <SectionCurve color="var(--color-pale-green)" />
-      <div className="relative overflow-hidden bg-pale-green">
-        <MolecularMotif className="pointer-events-none absolute -right-16 top-0 h-[22rem] w-[24rem] opacity-60 md:right-10" variant={2} />
-        <div className="container-x section relative">
-          <h2 id="cta-h" className="max-w-3xl">{title}</h2>
-          {body && <p className="lead mt-5 max-w-xl text-charcoal/85">{body}</p>}
-          <div className="mt-9"><Button to={cta.to}>{cta.label}</Button></div>
+    <section aria-labelledby="cta-h" className="on-dark relative isolate overflow-hidden bg-emerald">
+      <picture aria-hidden="true">
+        <source srcSet="/images/hero/water-wide.avif" type="image/avif" />
+        <img src="/images/hero/water-wide.webp" alt="" width={1920} height={1000} loading="lazy" className="absolute inset-0 -z-20 size-full object-cover object-[80%_90%]" />
+      </picture>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-emerald/[0.88]" />
+      <div className="container-x section grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-7">
+          <h2 id="cta-h" className="!text-white">{title}</h2>
+          {body && <p className="lead mt-5 max-w-xl text-white/90">{body}</p>}
+        </div>
+        <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
+          {channels.map((c) => <Button key={c.id} href={c.href} external={c.external} variant="light">{c.label}</Button>)}
+          <Button to={cta.to} variant={channels.length ? "ghost" : "light"}>{cta.label}</Button>
         </div>
       </div>
     </section>
