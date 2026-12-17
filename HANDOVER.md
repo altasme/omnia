@@ -1,5 +1,5 @@
 # HANDOVER: Omnia Bio Wellness (CORE)
-Date: 2026-12-17 · Spec version: v1 · Preview URL: not deployed yet · Live URL: not live (proposed omniabio.altasme.com) · Repo: altasme/omnia
+Date: 2026-12-17 · Spec version: v1 · Preview URL: https://omnia-bio-wellness.vanamaranto1.workers.dev (preview build, noindex) · Live URL: not live (proposed omniabio.altasme.com) · Repo: altasme/omnia
 
 ## 1. Delivered
 - Routes (all prerendered): `/`, `/about`, `/products`, `/products/:slug`, `/cart`, `/checkout` (both noindex, not in sitemap), `/quality`, `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
@@ -27,6 +27,7 @@ npm run deploy         # build, check:launch, wrangler deploy
   - Deploy command: `npx wrangler deploy` (do not use `npm run deploy` here; it would stop on the launch check)
   - Node 22 is pinned by `.node-version`. No environment variables or secrets are needed; optionally set `VITE_SITE_URL`.
   - Before pointing the real domain at a production build, run `npm run check:launch` and require it to pass.
+- **Current preview deployment (2026-12-17):** deployed through the Cloudflare API because wrangler's asset upload returned 401 inside the build session. The 48 files of `dist/` are in Workers KV namespace `omnia-bio-wellness-site` and served by a small Worker (`omnia-bio-wellness`) that mirrors the assets behavior. It is a stopgap. Connecting the repo (Workers Builds) replaces the Worker with the proper static-assets version; afterwards delete the KV namespace `omnia-bio-wellness-site` in the dashboard.
 - Set the real domain with `VITE_SITE_URL` at build time (default `https://omniabio.altasme.com`).
 - Never deploy the preview build to the production domain.
 
