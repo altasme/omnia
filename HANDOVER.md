@@ -20,6 +20,13 @@ npm run preview        # wrangler dev serves dist/ locally
 npm run deploy         # build, check:launch, wrangler deploy
 ```
 - Hosting: **Cloudflare Workers** with static assets (`wrangler.jsonc`, `assets.directory ./dist`, `404-page`). Note: the spec says Cloudflare Pages; Workers was requested for this build and serves the same static `dist/`.
+- **Workers Builds (Git connected deploys).** Cloudflare dashboard, Workers & Pages, Create, Import a repository, choose `altasme/omnia`. Settings:
+  - Worker name: `omnia-bio-wellness` (must match `wrangler.jsonc`)
+  - Production branch: the branch to deploy (currently `claude/hopeful-wright-xg8xa6`; switch to `main` once merged)
+  - Build command: `npm run build:preview` while contact channels are missing, then `npm run build`
+  - Deploy command: `npx wrangler deploy` (do not use `npm run deploy` here; it would stop on the launch check)
+  - Node 22 is pinned by `.node-version`. No environment variables or secrets are needed; optionally set `VITE_SITE_URL`.
+  - Before pointing the real domain at a production build, run `npm run check:launch` and require it to pass.
 - Set the real domain with `VITE_SITE_URL` at build time (default `https://omniabio.altasme.com`).
 - Never deploy the preview build to the production domain.
 
