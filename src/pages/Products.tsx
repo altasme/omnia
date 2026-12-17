@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLive } from "../data/useLive";
 import { useLoaderData, useLocation, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { SEO } from "../data/content";
@@ -16,7 +17,8 @@ import { EmptyState } from "../components/ui/EmptyState";
 export const loader = async () => ({ all: await listProducts(), categories: await getCategories() });
 
 export function Component() {
-  const { all, categories } = useLoaderData() as { all: Product[]; categories: string[] };
+  const loaded = (useLoaderData() as { all: Product[]; categories: string[] } | null) ?? { all: [], categories: [] };
+  const [{ all, categories }, ready] = useLive(loaded, async () => ({ all: await listProducts(), categories: await getCategories() }));
   const [params, setParams] = useSearchParams();
   const { hash } = useLocation();
   // Prerendered HTML is unfiltered; apply URL state only after hydration to avoid a mismatch.
@@ -80,7 +82,9 @@ export function Component() {
       <PageHeader compact title="Shop the collection." trail={[{ label: "Shop" }]}>Every product here has had its information verified before it appears.</PageHeader>
       <section className="bg-white">
         <div className="container-x py-8 md:py-10">
-          {all.length === 0 ? (
+          {all.length === 0 && !ready ? (
+            <p className="py-16 text-charcoal/80" aria-live="polite">Loading the collection...</p>
+          ) : all.length === 0 ? (
             <EmptyState title="Our collection is being prepared." body="Products are listed here once their information has been verified.">
               <Button to="/contact">{hasChannels() ? "Ask about upcoming products" : "Contact us"}</Button>
             </EmptyState>

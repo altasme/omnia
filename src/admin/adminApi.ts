@@ -1,0 +1,31 @@
+import { api } from "../lib/api";
+import type { Product } from "../data/types";
+
+export const adm = <T = any>(path: string, init: Parameters<typeof api>[1] = {}) => api<T>(`/api/admin${path}`, { ...init, admin: true });
+
+export type Stage = "processing" | "shipped" | "completed";
+export const STAGES: { id: Stage; label: string }[] = [{ id: "processing", label: "Processing" }, { id: "shipped", label: "Shipped out" }, { id: "completed", label: "Completed" }];
+export const stageLabel = (s: string) => STAGES.find((x) => x.id === s)?.label ?? s;
+
+export type Order = {
+  id: string; number: string; status: Stage; createdAt: string; updatedAt: string;
+  customer: { name: string; phone: string; email: string };
+  address: { region: string; province: string; city: string; barangay: string; street: string; postal: string };
+  items: { id: string; name: string; qty: number; unitCentavos: number }[];
+  subtotalCentavos: number; deliveryFeeCentavos: number; totalCentavos: number;
+  providerName: string | null; notes: string | null; trackingNumber: string | null; courier: string | null;
+  shippedAt: string | null; completedAt: string | null; history: { at: string; status: string; by: string; note: string }[];
+};
+export type AdminProduct = Product & { live: boolean; reasons: string[] };
+export type Provider = { id: string; name: string; note: string; active: boolean; rules: { region: string; feeCentavos: number; eta: string; active: boolean }[] };
+
+export const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" }) : "");
+
+export async function uploadPhoto(file: File): Promise<string> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/api/admin/media", { method: "POST", body: form, headers: { "X-Requested-With": "omnia-admin" }, credentials: "same-origin" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Upload failed.");
+  return data.url as string;
+}

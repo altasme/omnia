@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from "react-router-dom";
+import { useLive } from "../data/useLive";
 import { ArrowRight, Check } from "lucide-react";
 import { HOME, SEO, FAQS } from "../data/content";
 import { getCategories, getFeatured } from "../data/catalog";
@@ -16,7 +17,9 @@ import { Button } from "../components/ui/Button";
 export const loader = async () => ({ featured: await getFeatured(4), categories: await getCategories() });
 
 export function Component() {
-  const { featured, categories } = useLoaderData() as { featured: Product[]; categories: string[] };
+  const loaded = (useLoaderData() as { featured: Product[]; categories: string[] } | null) ?? { featured: [], categories: [] };
+  const [live] = useLive(loaded, async () => ({ featured: await getFeatured(4), categories: await getCategories() }));
+  const { featured, categories } = live;
   const h = HOME;
   const faqs = FAQS.flatMap((g) => g.items).slice(0, h.faq.count);
   const channels = getChannels().filter((c) => c.id !== "facebook");

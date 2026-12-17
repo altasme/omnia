@@ -11,10 +11,13 @@ import { Component as Contact } from "./pages/Contact";
 import { PrivacyPage, TermsPage } from "./pages/Policy";
 import { Component as Cart } from "./pages/Cart";
 import { Component as Checkout } from "./pages/Checkout";
+import { Component as OrderReceived } from "./pages/OrderReceived";
 import { Component as NotFound } from "./pages/NotFound";
 
-// /cart and /checkout are enabled by project lead decision (HANDOVER section 9). Still NOT registered: /account/* /login /admin/* /news/*.
+// /cart, /checkout and /admin are enabled by project lead decision (HANDOVER section 9). Still NOT registered: /account/* /login /news/*.
 export const routes: RouteRecord[] = [
+  // /admin is rendered in the browser only (never prerendered): the Worker serves the app shell for every /admin address.
+  { path: "/admin/*", lazy: () => import("./admin/AdminApp").then((m) => ({ Component: m.default })) },
   {
     path: "/",
     element: <Layout />,
@@ -27,6 +30,7 @@ export const routes: RouteRecord[] = [
       { path: "quality", Component: Quality, loader: qualityLoader },
       { path: "cart", Component: Cart },
       { path: "checkout", Component: Checkout },
+      { path: "order-received", Component: OrderReceived },
       { path: "faqs", Component: FAQs },
       { path: "contact", Component: Contact },
       { path: "privacy", Component: PrivacyPage },

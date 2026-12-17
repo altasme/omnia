@@ -37,9 +37,9 @@ for (const banned of ["tirzepatide", "retatrutide", "nad+"]) if (blob.includes(b
 const sample = /sample product [abc]/i.test(blob) || manifest.eligible.some((p) => /^sample-/.test(p.id));
 (sample && manifest.mode === "production" ? fail : ok).push(sample && manifest.mode === "production" ? "samples present in a production build" : "no samples in production");
 
-// Server-submitted forms (none are allowed: no backend)
-const commerce = files.filter((f) => f.endsWith(".html") && /<form[\s>]/i.test(readFileSync(f, "utf8")));
-(commerce.length ? fail : ok).push(commerce.length ? `form markup found in ${commerce.join(", ")}` : "no form markup (checkout has no server-submitted form)");
+// The only form that collects personal details is the order form on /checkout. A form anywhere else is a launch blocker.
+const forms = files.filter((f) => f.endsWith(".html") && /<form[\s>]/i.test(readFileSync(f, "utf8")) && !/(^|[\\/])dist[\\/]checkout[\\/]index\.html$/.test(f));
+(forms.length ? fail : ok).push(forms.length ? `form markup found outside checkout in ${forms.join(", ")}` : "no form markup outside the checkout order form");
 
 for (const m of ok) console.log("PASS ", m);
 for (const m of fail) console.log("FAIL ", m);

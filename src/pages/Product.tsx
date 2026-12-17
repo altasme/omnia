@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLoaderData } from "react-router-dom";
+import { useLoaderData, useParams } from "react-router-dom";
+import { useLive } from "../data/useLive";
 import type { LoaderFunctionArgs } from "react-router-dom";
 import { FileText } from "lucide-react";
 import { getProduct, getRelated } from "../data/catalog";
@@ -26,9 +27,16 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 };
 
 export function Component() {
-  const { product: p, related } = useLoaderData() as { product: Product | null; related: Product[] };
+  const { slug = "" } = useParams();
+  const loaded = (useLoaderData() as { product: Product | null; related: Product[] } | null) ?? { product: null, related: [] };
+  // Products created in /admin after the last build have no prerendered data: load them live and say so, never a false "not found".
+  const [{ product: p, related }, ready] = useLive(loaded, async () => {
+    const product = await getProduct(slug);
+    return { product, related: product ? await getRelated(product, 4) : [] };
+  }, [slug]);
   const [qty, setQty] = useState(1);
   useEffect(() => { if (p) track("view_item", { product: p.id }); }, [p]);
+  if (!p && !ready) return <p className="container-x py-24 text-charcoal/80" aria-live="polite">Loading...</p>;
   if (!p) return <NotFound />;
   const docs = p.documentation.filter((d) => d.verified);
   const ev = p.approvalEvidence;

@@ -1,4 +1,5 @@
 import { Link, useLoaderData } from "react-router-dom";
+import { useLive } from "../data/useLive";
 import { HOME, QUALITY, SEO } from "../data/content";
 import { getVerifiedDocuments } from "../data/catalog";
 import { Seo } from "../components/layout/Seo";
@@ -12,7 +13,8 @@ type Doc = { product: string; slug: string; title: string; url: string };
 export const loader = async () => ({ docs: await getVerifiedDocuments() });
 
 export function Component() {
-  const { docs } = useLoaderData() as { docs: Doc[] };
+  const loaded = (useLoaderData() as { docs: Doc[] } | null) ?? { docs: [] };
+  const [{ docs }] = useLive(loaded, async () => ({ docs: await getVerifiedDocuments() }));
   const q = QUALITY;
   return (
     <>

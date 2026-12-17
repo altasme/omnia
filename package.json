@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite-react-ssg build && node scripts/postbuild.mjs",
-    "build:preview": "tsc --noEmit && VITE_PREVIEW=1 vite-react-ssg build && node scripts/postbuild.mjs",
+    "build": "tsc -p worker/tsconfig.json && tsc --noEmit && vite-react-ssg build && node scripts/postbuild.mjs",
+    "build:preview": "tsc -p worker/tsconfig.json && tsc --noEmit && VITE_PREVIEW=1 vite-react-ssg build && node scripts/postbuild.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:launch": "node scripts/check-launch.mjs",
@@ -25,6 +25,7 @@
     "vite-react-ssg": "^0.9.3"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261216.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^18.3.33",

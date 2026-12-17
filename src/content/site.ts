@@ -52,8 +52,8 @@ export const HOME = {
   },
   trust: [
     { title: "Verified before listed", body: "A product appears only after its regulatory evidence is on file." },
-    { title: "Order by message", body: "Send your order through Messenger, WhatsApp or email." },
-    { title: "Confirmed with you", body: "Availability, the final amount and delivery are confirmed by Omnia." },
+    { title: "Order online", body: "Choose your products, enter your delivery address and place your order here." },
+    { title: "Confirmed with you", body: "Omnia confirms availability and the final amount, and arranges payment and delivery with you." },
   ] satisfies Value[],
   intro: {
     title: "A Modern Perspective on Wellness.",
@@ -152,7 +152,7 @@ export const FAQS: FaqGroup[] = [
     title: "Product Information",
     items: [
       { q: "Why is the collection empty or limited?", a: "Products appear on this site only after their information has been verified. We would rather show fewer products than unverified ones." },
-      { q: "How do I order?", a: "Add products that show a price to your bag, then use Checkout to send your order request to us by Messenger, WhatsApp, or email. We confirm availability, the final amount, and delivery with you. No payment is taken on this website." },
+      { q: "How do I order?", a: "Add products that show a price to your bag, then go to Checkout. Enter your details and delivery address, choose a delivery option for your region, and place your order. We contact you to confirm availability, the final amount, and payment. No payment is taken on this website." },
       { q: "Where can I find product documents?", a: "Verified documents are shown on a product page when they are available." },
     ],
   },

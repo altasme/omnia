@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FRAG, VERT } from "./glassShader";
+import { hasSlot, slotImage } from "../../data/runtime";
 
 // Live glass molecule over water. A still poster (generated from this same shader) shows first, and stays for
 // reduced motion or when WebGL is unavailable. The canvas fades in over it after the first frame.
@@ -11,7 +12,7 @@ function layout(w: number, h: number) {
   return { scale: 0.34 + 0.12 * aspect, ox: 0.02, oy: -0.1 };
 }
 
-export function GlassHero({ className = "" }: { className?: string }) {
+function ShaderHero({ className = "" }: { className?: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
@@ -97,3 +98,18 @@ export function GlassHero({ className = "" }: { className?: string }) {
     </div>
   );
 }
+
+// A photo uploaded in /admin (Website, Photos) replaces the animated glass hero.
+function PhotoHero({ className = "" }: { className?: string }) {
+  const wide = slotImage("hero.photo", ""), tall = slotImage("hero.photoMobile", wide);
+  return (
+    <div className={`absolute inset-0 overflow-hidden bg-emerald ${className}`} aria-hidden="true">
+      <picture>
+        <source media="(min-aspect-ratio: 23/20)" srcSet={wide} />
+        <img src={tall} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+      </picture>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.88),rgba(255,255,255,0.55)_45%,rgba(255,255,255,0)_75%)]" />
+    </div>
+  );
+}
+export function GlassHero(props: { className?: string }) { return hasSlot("hero.photo") ? <PhotoHero {...props} /> : <ShaderHero {...props} />; }

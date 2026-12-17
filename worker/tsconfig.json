@@ -1,0 +1,2 @@
+{ "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "noEmit": true, "skipLibCheck": true, "lib": ["ES2022"], "types": ["@cloudflare/workers-types"], "resolveJsonModule": true, "isolatedModules": true },
+  "include": ["./**/*.ts", "../src/lib/eligibility.ts", "../src/lib/cart.ts", "../src/lib/contentPaths.ts", "../src/lib/money.ts", "../src/data/regions.ts", "../src/data/types.ts", "../src/content/site.ts"] }
