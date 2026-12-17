@@ -1,0 +1,70 @@
+# HANDOVER: Omnia Bio Wellness (CORE)
+Date: 2026-12-17 · Spec version: v1 · Preview URL: not deployed yet · Live URL: not live (proposed omniabio.altasme.com) · Repo: altasme/omnia
+
+## 1. Delivered
+- Routes (all prerendered): `/`, `/about`, `/products`, `/products/:slug`, `/quality`, `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
+- Published products: **none**. The collection shows PH-03 "Our collection is being prepared." (G3 open).
+- Remaining placeholders: PH-02 (molecular line art on inner page heroes; the home hero uses the client banner), PH-03, PH-04 (will show per product without image), PH-05 (policy draft banners). PH-01 is closed (client logo in use). PH-06 samples exist only in preview builds.
+- Hidden until supplied: story, mission, vision (C1); educational cards (C4); sourcing (C5); legal name, address, social (C6); every contact channel (G2).
+
+## 2. Run and deploy
+```bash
+npm install
+npm run dev            # local dev (client rendered)
+npm test               # unit tests
+npm run build          # production: typecheck, prerender to dist/, 404.html, sitemap, robots
+npm run build:preview  # adds 3 "Sample" products, noindex, robots Disallow
+npm run check:launch   # must pass before go-live
+npm run preview        # wrangler dev serves dist/ locally
+npm run deploy         # build, check:launch, wrangler deploy
+```
+- Hosting: **Cloudflare Workers** with static assets (`wrangler.jsonc`, `assets.directory ./dist`, `404-page`). Note: the spec says Cloudflare Pages; Workers was requested for this build and serves the same static `dist/`.
+- Set the real domain with `VITE_SITE_URL` at build time (default `https://omniabio.altasme.com`).
+- Never deploy the preview build to the production domain.
+
+## 3. Editing content
+- Copy, contact channels, FAQs, nav: `src/content/site.ts`. Set `CONTACT` values (null hides a channel).
+- Policies: `src/content/policies/*.md`.
+- Products: `src/content/catalog.ts` (template in the file comments), photos in `public/images/products/<slug>/`.
+- A product shows only if published, approved, non_drug or otc, not restricted, evidence filled, not a sample. Otherwise it is removed at build time.
+- Do not add the source reference vials (Tirzepatide, NAD+, Retatrutide).
+
+## 4. Upgrade map
+| Item | Now | Later |
+|---|---|---|
+| `FEATURES.catalogSource` | static | database (VISTA) |
+| `FEATURES.cms`, `news` | off | VISTA |
+| `FEATURES.commerce`, `accounts` | off | separate quote |
+| `AccountSlot`, `BagSlot`, `CardActionSlot` | render nothing | commerce |
+| `PurchaseSlot` | nothing (InquiryButton sits beside it) | commerce |
+| `wrangler.jsonc` | assets only | commented Worker, D1, R2 block |
+See `docs/BACKEND_READINESS.md`.
+
+## 5. Draft content awaiting approval
+Everything in `site.ts` was drafted from the brief and states values, not facts: home intro, values, transparency text, About philosophy (badged draft), Quality philosophy and principles (badged draft), all FAQ answers (badged draft), Privacy and Terms (banner). No history, credentials, certificates, or product claims are included.
+
+## 6. Launch status
+- G1 logo: **met**. G2 contact channel: **open**. G3 product sheet: **open** (site may launch empty).
+- `check:launch` currently fails on G2 only.
+- Tests: 23 passing, including exclusion of draft, pending, restricted, prescription, investigational, unknown, no-evidence, and sample records.
+- Contrast (`node scripts/contrast.mjs`): body charcoal on white 14.59; charcoal/85 on white 9.02; emerald on white 9.62; forest on white 7.26 and on pale-green 6.56; white on emerald 9.62; mint on emerald 6.55; emerald on mint 6.55. Teal on white 3.93 is used only for 48px numerals and decoration. Input borders 4.03.
+- Palette check against logo: logo teal measures about #306860, close to `--forest` #0B6255. Palette kept as specified.
+
+## 7. Analytics
+Cloudflare Web Analytics is not wired: it needs a beacon token from the client's Cloudflare account (not a secret, but not supplied). Events `view_item`, `search`, `inquiry_click` are emitted via `src/lib/analytics.ts` to an optional `window.__omniaTrack` handler. Note that Cloudflare Web Analytics itself records page views only, not custom events, so a handler is needed later.
+
+## 8. Accounts and infrastructure
+Cloudflare account and Workers project: to be created by ALTAVENTURES. No credentials in the repo.
+
+## 9. Known limitations and source conflicts
+- **Ecommerce:** the request said "front end ecommerce website". The spec forbids cart and checkout in CORE and quotes Commerce separately. Built to the spec, with slots ready. Confirm with the client.
+- **Contact form:** the signed source scope has one. CORE has buttons instead (Appendix C-2). Confirm with the client.
+- **Workers vs Pages:** see section 2.
+- Banner is 850px wide, so it is shown at most 1100px wide with faded edges. A higher resolution file would be sharper.
+- Fonts are subset to Latin only.
+
+## 10. Next steps
+1. Client supplies a contact channel (G2) and product sheets (G3), copy (C1, C3, C4, C5, C6), policy approval (C7).
+2. Create the Workers project, deploy a preview build, client review.
+3. Finish M4: Lighthouse, screen reader, remaining widths, real phone link tests.
+4. Add Cloudflare Web Analytics token.

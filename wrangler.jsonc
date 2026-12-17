@@ -1,0 +1,18 @@
+{
+  // Cloudflare Workers, static assets only (CORE). The prerendered site in ./dist is served by the platform.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "omnia-bio-wellness",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+
+  // RESERVED, NOT ACTIVE. Backend readiness for VISTA and Commerce (see docs/BACKEND_READINESS.md).
+  // Uncomment when the backend is built. Nothing below exists in CORE.
+  //
+  // "main": "worker/index.ts",
+  // "assets": { "directory": "./dist", "not_found_handling": "404-page", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // "d1_databases": [{ "binding": "DB", "database_name": "omnia", "database_id": "<set at provisioning>" }],
+  // "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "omnia-media" }]
+}

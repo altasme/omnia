@@ -1,0 +1,34 @@
+import type { RouteRecord } from "vite-react-ssg";
+import Layout from "./components/layout/Layout";
+import { getAllSlugs } from "./data/catalog";
+import { Component as Home, loader as homeLoader } from "./pages/Home";
+import { Component as About } from "./pages/About";
+import { Component as Products, loader as productsLoader } from "./pages/Products";
+import { Component as ProductPage, loader as productLoader } from "./pages/Product";
+import { Component as Quality, loader as qualityLoader } from "./pages/Quality";
+import { Component as FAQs } from "./pages/FAQs";
+import { Component as Contact } from "./pages/Contact";
+import { PrivacyPage, TermsPage } from "./pages/Policy";
+import { Component as NotFound } from "./pages/NotFound";
+
+// Reserved and intentionally NOT registered: /cart /checkout /account/* /login /admin/* /news/* (spec section 4).
+export const routes: RouteRecord[] = [
+  {
+    path: "/",
+    element: <Layout />,
+    entry: "src/components/layout/Layout.tsx",
+    children: [
+      { index: true, Component: Home, loader: homeLoader },
+      { path: "about", Component: About },
+      { path: "products", Component: Products, loader: productsLoader },
+      { path: "products/:slug", Component: ProductPage, loader: productLoader, getStaticPaths: async () => (await getAllSlugs()).map((s) => `products/${s}`) },
+      { path: "quality", Component: Quality, loader: qualityLoader },
+      { path: "faqs", Component: FAQs },
+      { path: "contact", Component: Contact },
+      { path: "privacy", Component: PrivacyPage },
+      { path: "terms", Component: TermsPage },
+      { path: "404", Component: NotFound }, // prerendered, then copied to dist/404.html by scripts/postbuild.mjs
+      { path: "*", Component: NotFound },
+    ],
+  },
+];

@@ -1,0 +1,28 @@
+# DEVELOPMENT STATUS: Omnia Bio Wellness (CORE)
+
+Spec: CLAUDE.md v1 (2026-12-16). Updated 2026-12-17.
+
+## M0 Audit
+- Repo was empty (no commits). Greenfield, so the locked stack applies: React 18, Vite, TypeScript strict, Tailwind 4, `vite-react-ssg`, Radix, `@fontsource`, `lucide-react`.
+- Assets supplied: logo (512px PNG, transparent), banner (850x315 glass molecules). Both used. No product sheet, contact channel, or copy supplied.
+- Risks: see HANDOVER.md section 9.
+
+## Milestones
+| M | Status | Notes |
+|---|---|---|
+| M0 Audit | Done | |
+| M1 Tokens, fonts, data layer, eligibility with tests, shared components, nav, footer | Done | 23 unit tests pass |
+| M2 Homepage | Built, reviewed on desktop and mobile screenshots | Awaiting client review on a preview URL |
+| M3 Remaining pages, search, filters, accordion, contact links | Built | Search/filter/sort live in URL; verified only with 3 preview samples |
+| M4 SEO, accessibility, performance | Partly done | Sitemap, robots, canonical, OG, JSON-LD, contrast table, skip link, focus-trapped menu done. Not yet done: Lighthouse LCP/CLS numbers, screen reader pass, 360/430/768/1920 widths, real phone checks |
+| M5 Client content, check:launch, HANDOVER | Partly | `check:launch` works and currently FAILS on G2 (no contact channel), as designed |
+
+## Verified
+- `tsc` clean, `vitest` 23 passing, production build prerenders 10 routes plus 404.html.
+- Injected a prescription record into the catalog: excluded at build, 0 files in `dist/` contain it.
+- Playwright on `wrangler dev` at 1440 and 390: no console errors, no hydration errors, no horizontal scroll across all routes.
+
+## Not verified
+- Messenger/WhatsApp/phone links on real Android and iPhone (no channels supplied).
+- Deployment to Cloudflare (no credentials used).
+- Performance budgets.
