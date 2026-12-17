@@ -4,7 +4,7 @@
 This is a draft awaiting approval by Omnia Bio Wellness. It is not final legal text.
 
 ## What this website collects
-This website has no accounts, forms, or ordering. It does not ask you for personal information.
+This website has no accounts and takes no payments. Your bag is stored only in your own browser as product codes and quantities. If you add your name, delivery area, or notes at checkout, they are used only to write your message and are not stored or sent by this website.
 
 ## Analytics
 We use Cloudflare Web Analytics to understand how the site is used in aggregate. It is designed to measure traffic without cookies or personal profiles.

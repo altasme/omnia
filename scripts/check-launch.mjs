@@ -37,9 +37,9 @@ for (const banned of ["tirzepatide", "retatrutide", "nad+"]) if (blob.includes(b
 const sample = /sample product [abc]/i.test(blob) || manifest.eligible.some((p) => /^sample-/.test(p.id));
 (sample && manifest.mode === "production" ? fail : ok).push(sample && manifest.mode === "production" ? "samples present in a production build" : "no samples in production");
 
-// Cart, checkout, form code
+// Server-submitted forms (none are allowed: no backend)
 const commerce = files.filter((f) => f.endsWith(".html") && /<form[\s>]/i.test(readFileSync(f, "utf8")));
-(commerce.length ? fail : ok).push(commerce.length ? `form markup found in ${commerce.join(", ")}` : "no form markup");
+(commerce.length ? fail : ok).push(commerce.length ? `form markup found in ${commerce.join(", ")}` : "no form markup (checkout has no server-submitted form)");
 
 for (const m of ok) console.log("PASS ", m);
 for (const m of fail) console.log("FAIL ", m);

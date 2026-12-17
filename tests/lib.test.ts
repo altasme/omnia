@@ -41,8 +41,27 @@ describe("repository rules", () => {
     const bad = files.filter((f) => { try { return /[\u2013\u2014]/.test(readFileSync(f, "utf8")); } catch { return false; } });
     expect(bad).toEqual([]);
   });
-  it("has no cart, checkout, or admin route code", () => {
+  it("registers no admin, login, account, or news route", () => {
     const app = readFileSync("src/App.tsx", "utf8").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
-    expect(app).not.toMatch(/path:\s*"(cart|checkout|admin|login|account|news)/);
+    expect(app).not.toMatch(/path:\s*"(admin|login|account|news)/);
+  });
+});
+
+import { addLine, buildOrderMessage, clampQty, priceLines, reconcile, setLineQty, subtotal } from "../src/lib/cart";
+describe("cart", () => {
+  const cat = [p("A", { id: "a", priceCentavos: 1000, inquiryApproved: true }), p("B", { id: "b", priceCentavos: null, inquiryApproved: true }), p("C", { id: "c", priceCentavos: 500, inquiryApproved: false })];
+  it("clamps quantity", () => { expect(clampQty(0)).toBe(1); expect(clampQty(500)).toBe(99); expect(clampQty(NaN)).toBe(1); expect(clampQty(2.9)).toBe(2); });
+  it("adds and merges lines", () => expect(addLine(addLine([], "a"), "a", 2)).toEqual([{ id: "a", qty: 3 }]));
+  it("reconcile drops unknown, unpriced, not inquiry-approved, duplicate, and malformed entries", () => {
+    expect(reconcile([{ id: "a", qty: 2 }, { id: "a", qty: 5 }, { id: "b", qty: 1 }, { id: "c", qty: 1 }, { id: "gone", qty: 1 }, null, "x"], cat)).toEqual([{ id: "a", qty: 2 }]);
+    expect(reconcile("garbage", cat)).toEqual([]);
+  });
+  it("prices in integer centavos and builds the message", () => {
+    const lines = priceLines(setLineQty([{ id: "a", qty: 1 }], "a", 3), cat);
+    expect(subtotal(lines)).toBe(3000);
+    const m = buildOrderMessage(lines, { name: "Ana", area: "", notes: "" });
+    expect(m).toContain("3 x A");
+    expect(m).toContain("Name: Ana");
+    expect(m).not.toContain("Delivery area");
   });
 });

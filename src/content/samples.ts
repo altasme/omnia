@@ -6,7 +6,7 @@ const base: Omit<Product, "id" | "slug" | "name" | "shortDescription" | "descrip
   images: [],
   specifications: [],
   documentation: [],
-  priceCentavos: null,
+  priceCentavos: 125000,
   visibility: "published",
   regulatoryReview: "approved",
   classification: "non_drug",

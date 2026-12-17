@@ -33,12 +33,12 @@ export function HomeHero({ title, body, primary, secondary }: { title: string; b
 }
 
 // Inner page hero. PH-02: molecular motif over organic ground.
-export function PageHero({ eyebrow, title, children, actions, tone = "pale" }: { eyebrow?: string; title: string; children?: ReactNode; actions?: ReactNode; tone?: "pale" | "white" }) {
+export function PageHero({ eyebrow, title, children, actions, tone = "pale", compact = false }: { eyebrow?: string; title: string; children?: ReactNode; actions?: ReactNode; tone?: "pale" | "white"; compact?: boolean }) {
   return (
     <section aria-labelledby="page-h" className={`relative overflow-hidden ${tone === "pale" ? "bg-pale-green" : "bg-white"}`}>
-      <MolecularMotif className="pointer-events-none absolute -bottom-16 -right-28 h-[22rem] w-[24rem] opacity-30 md:-top-0 md:bottom-auto md:right-4 md:h-[26rem] md:w-[29rem] md:opacity-70" />
+      {!compact && <MolecularMotif className="pointer-events-none absolute -bottom-16 -right-28 h-[22rem] w-[24rem] opacity-30 md:-top-0 md:bottom-auto md:right-4 md:h-[26rem] md:w-[29rem] md:opacity-70" />}
       <MolecularMotif className="pointer-events-none absolute -bottom-24 left-[38%] hidden h-80 w-96 opacity-40 lg:block" variant={2} />
-      <div className="container-x relative py-16 md:py-24 lg:py-28">
+      <div className={`container-x relative ${compact ? "py-10 md:py-14" : "py-16 md:py-24 lg:py-28"}`}>
         {eyebrow && <p className="eyebrow mb-5">{eyebrow}</p>}
         <h1 id="page-h" className="max-w-3xl">{title}</h1>
         {children && <div className="lead mt-6 max-w-xl text-charcoal/85">{children}</div>}

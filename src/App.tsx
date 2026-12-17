@@ -9,9 +9,11 @@ import { Component as Quality, loader as qualityLoader } from "./pages/Quality";
 import { Component as FAQs } from "./pages/FAQs";
 import { Component as Contact } from "./pages/Contact";
 import { PrivacyPage, TermsPage } from "./pages/Policy";
+import { Component as Cart } from "./pages/Cart";
+import { Component as Checkout } from "./pages/Checkout";
 import { Component as NotFound } from "./pages/NotFound";
 
-// Reserved and intentionally NOT registered: /cart /checkout /account/* /login /admin/* /news/* (spec section 4).
+// /cart and /checkout are enabled by project lead decision (HANDOVER section 9). Still NOT registered: /account/* /login /admin/* /news/*.
 export const routes: RouteRecord[] = [
   {
     path: "/",
@@ -23,6 +25,8 @@ export const routes: RouteRecord[] = [
       { path: "products", Component: Products, loader: productsLoader },
       { path: "products/:slug", Component: ProductPage, loader: productLoader, getStaticPaths: async () => (await getAllSlugs()).map((s) => `products/${s}`) },
       { path: "quality", Component: Quality, loader: qualityLoader },
+      { path: "cart", Component: Cart },
+      { path: "checkout", Component: Checkout },
       { path: "faqs", Component: FAQs },
       { path: "contact", Component: Contact },
       { path: "privacy", Component: PrivacyPage },

@@ -133,7 +133,7 @@ export const FAQS: FaqGroup[] = [
     title: "Product Information",
     items: [
       { q: "Why is the collection empty or limited?", a: "Products appear on this site only after their information has been verified. We would rather show fewer products than unverified ones." },
-      { q: "Can I order on this website?", a: "Online ordering is not available on this website. To ask about a product, please contact us." },
+      { q: "How do I order?", a: "Add products that show a price to your bag, then use Checkout to send your order request to us by Messenger, WhatsApp, or email. We confirm availability, the final amount, and delivery with you. No payment is taken on this website." },
       { q: "Where can I find product documents?", a: "Verified documents are shown on a product page when they are available." },
     ],
   },

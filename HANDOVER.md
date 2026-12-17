@@ -2,7 +2,8 @@
 Date: 2026-12-17 · Spec version: v1 · Preview URL: not deployed yet · Live URL: not live (proposed omniabio.altasme.com) · Repo: altasme/omnia
 
 ## 1. Delivered
-- Routes (all prerendered): `/`, `/about`, `/products`, `/products/:slug`, `/quality`, `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
+- Routes (all prerendered): `/`, `/about`, `/products`, `/products/:slug`, `/cart`, `/checkout` (both noindex, not in sitemap), `/quality`, `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
+- A product can be added to the bag only if it is eligible, `inquiryApproved`, and has `priceCentavos`. A product without a price shows the inquiry button only.
 - Published products: **none**. The collection shows PH-03 "Our collection is being prepared." (G3 open).
 - Remaining placeholders: PH-02 (molecular line art on inner page heroes; the home hero uses the client banner), PH-03, PH-04 (will show per product without image), PH-05 (policy draft banners). PH-01 is closed (client logo in use). PH-06 samples exist only in preview builds.
 - Hidden until supplied: story, mission, vision (C1); educational cards (C4); sourcing (C5); legal name, address, social (C6); every contact channel (G2).
@@ -34,9 +35,11 @@ npm run deploy         # build, check:launch, wrangler deploy
 |---|---|---|
 | `FEATURES.catalogSource` | static | database (VISTA) |
 | `FEATURES.cms`, `news` | off | VISTA |
-| `FEATURES.commerce`, `accounts` | off | separate quote |
-| `AccountSlot`, `BagSlot`, `CardActionSlot` | render nothing | commerce |
-| `PurchaseSlot` | nothing (InquiryButton sits beside it) | commerce |
+| `FEATURES.commerce` | **on** (bag, order by message) | server orders and payments (separate quote) |
+| `FEATURES.accounts` | off | separate quote |
+| `AccountSlot` | renders nothing | accounts |
+| `BagSlot`, `CardActionSlot`, `PurchaseSlot` | live: bag icon, Add to bag | same slots, backed by an order API |
+| Checkout send step (`src/pages/Checkout.tsx`) | opens a channel with a prefilled message | POST to `/api/orders` |
 | `wrangler.jsonc` | assets only | commented Worker, D1, R2 block |
 See `docs/BACKEND_READINESS.md`.
 
@@ -46,19 +49,20 @@ Everything in `site.ts` was drafted from the brief and states values, not facts:
 ## 6. Launch status
 - G1 logo: **met**. G2 contact channel: **open**. G3 product sheet: **open** (site may launch empty).
 - `check:launch` currently fails on G2 only.
-- Tests: 23 passing, including exclusion of draft, pending, restricted, prescription, investigational, unknown, no-evidence, and sample records.
+- Tests: 27 passing, including exclusion of draft, pending, restricted, prescription, investigational, unknown, no-evidence, and sample records.
 - Contrast (`node scripts/contrast.mjs`): body charcoal on white 14.59; charcoal/85 on white 9.02; emerald on white 9.62; forest on white 7.26 and on pale-green 6.56; white on emerald 9.62; mint on emerald 6.55; emerald on mint 6.55. Teal on white 3.93 is used only for 48px numerals and decoration. Input borders 4.03.
 - Palette check against logo: logo teal measures about #306860, close to `--forest` #0B6255. Palette kept as specified.
 
 ## 7. Analytics
-Cloudflare Web Analytics is not wired: it needs a beacon token from the client's Cloudflare account (not a secret, but not supplied). Events `view_item`, `search`, `inquiry_click` are emitted via `src/lib/analytics.ts` to an optional `window.__omniaTrack` handler. Note that Cloudflare Web Analytics itself records page views only, not custom events, so a handler is needed later.
+Cloudflare Web Analytics is not wired: it needs a beacon token from the client's Cloudflare account (not a secret, but not supplied). Events `view_item`, `search`, `inquiry_click`, `add_to_bag`, `begin_checkout`, `order_message_click` are emitted via `src/lib/analytics.ts` to an optional `window.__omniaTrack` handler. Note that Cloudflare Web Analytics itself records page views only, not custom events, so a handler is needed later.
 
 ## 8. Accounts and infrastructure
 Cloudflare account and Workers project: to be created by ALTAVENTURES. No credentials in the repo.
 
 ## 9. Known limitations and source conflicts
-- **Ecommerce:** the request said "front end ecommerce website". The spec forbids cart and checkout in CORE and quotes Commerce separately. Built to the spec, with slots ready. Confirm with the client.
+- **Ecommerce (decision by project lead, 2026-12-17):** the spec forbids cart and checkout in CORE and quotes Commerce separately. The lead chose to add a front end bag and checkout anyway. It is order by message: the bag lives in the browser (ids and quantities only), only eligible and priced products can be added, and checkout hands an order summary to Messenger, WhatsApp, or email. There is NO payment, server, order record, or stored personal data. Confirm with the client that this matches what was sold, and note that VISTA (+1,800) still excludes real ordering and payments.
 - **Contact form:** the signed source scope has one. CORE has buttons instead (Appendix C-2). Confirm with the client.
+- **Privacy and Terms** drafts were updated for the bag and order-by-message. Needs approval (C7).
 - **Workers vs Pages:** see section 2.
 - Banner is 850px wide, so it is shown at most 1100px wide with faded edges. A higher resolution file would be sharper.
 - Fonts are subset to Latin only.
