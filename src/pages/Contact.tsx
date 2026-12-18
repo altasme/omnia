@@ -17,7 +17,7 @@ const InstagramIcon = ({ size = 20, strokeWidth = 1.5 }: { size?: number; stroke
   </svg>
 );
 const ICONS: Record<ChannelId, (p: { size?: number; strokeWidth?: number }) => React.ReactNode> = { messenger: (p) => <MessageCircle {...p} />, whatsapp: (p) => <MessagesSquare {...p} />, phone: (p) => <Phone {...p} />, email: (p) => <Mail {...p} />, facebook: (p) => <Globe {...p} />, instagram: (p) => <InstagramIcon {...p} /> };
-const EMPTY = { firstName: "", phone: "", email: "", hp: "" };
+const EMPTY = { firstName: "", phone: "", email: "", message: "", hp: "" };
 
 // Inquiry form: first name and contact number are required, email is optional. Stored for the admin to follow up.
 function InquiryForm() {
@@ -56,6 +56,9 @@ function InquiryForm() {
           <input className="input" type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" maxLength={24} placeholder="0917 123 4567" required aria-required="true" /></label>
         <label className="block"><span className="field-label">Email (optional)</span>
           <input className="input" type="email" value={f.email} onChange={set("email")} autoComplete="email" maxLength={120} /></label>
+        <label className="block"><span className="field-label">Message (optional)</span>
+          <textarea className="input py-3" rows={5} value={f.message} onChange={(e) => setF((s) => ({ ...s, message: e.target.value }))} maxLength={1000} placeholder="How can we help?" />
+          <span className="mt-1 block text-sm text-charcoal/75">{f.message.length}/1000. Please do not include medical history or prescription details.</span></label>
         <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><label>Leave this empty<input tabIndex={-1} autoComplete="off" value={f.hp} onChange={set("hp")} /></label></div>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           <span>I agree that Omnia may use these details to contact me, as described in the <Link to="/privacy" className="font-medium text-emerald underline underline-offset-4">Privacy Policy</Link>.</span></label>

@@ -38,7 +38,7 @@ export default function InquiriesAdmin() {
             ))}
           </div>
           <label className="relative my-2 ml-auto w-full sm:w-72"><Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal/60" aria-hidden="true" />
-            <input className="input !pl-9" type="search" placeholder="Search name, number or email" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search inquiries" /></label>
+            <input className="input !pl-9" type="search" placeholder="Search name, number, email or message" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search inquiries" /></label>
         </div>
         {(error || err) && <div className="p-4"><Notice kind="error">{error || err}</Notice></div>}
         {!data ? <div className="p-5"><Loading /></div> : data.inquiries.length === 0 ? (
@@ -55,6 +55,7 @@ export default function InquiriesAdmin() {
                       <a href={`tel:${i.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1.5 text-emerald hover:underline"><Phone size={14} aria-hidden="true" />{i.phone}</a>
                       {i.email && <a href={`mailto:${i.email}`} className="inline-flex items-center gap-1.5 break-all text-emerald hover:underline"><Mail size={14} aria-hidden="true" />{i.email}</a>}
                     </p>
+                    {i.message && <p className="whitespace-pre-wrap rounded-md border border-silver bg-off-white px-3 py-2 text-sm">{i.message}</p>}
                     <p className="text-xs text-charcoal/70">Received {fmtDate(i.createdAt)}{i.handledAt && i.handledBy ? ` · ${label(i.status)} ${fmtDate(i.handledAt)} by ${i.handledBy}` : ""}</p>
                   </div>
                 </div>

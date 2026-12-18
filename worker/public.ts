@@ -119,7 +119,9 @@ export async function createInquiry(env: Env, req: Request) {
   const firstName = clean(b.firstName, 60, "First name");
   const phone = clean(b.phone, 24, "Contact number"); if (!/^\+?[0-9 ()-]{7,20}$/.test(phone)) bad("Enter a valid contact number.", 422);
   const email = clean(b.email, 120, "Email", false); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad("Enter a valid email address.", 422);
-  await env.DB.prepare("INSERT INTO inquiries (id, created_at, first_name, phone, email) VALUES (?, ?, ?, ?, ?)")
-    .bind(crypto.randomUUID(), nowIso(), firstName, phone, email || null).run();
+  const message = typeof b.message === "string" ? b.message.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim() : "";
+  if (message.length > 1000) bad("Your message is too long (1000 characters at most).", 422);
+  await env.DB.prepare("INSERT INTO inquiries (id, created_at, first_name, phone, email, message) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), nowIso(), firstName, phone, email || null, message || null).run();
   return json({ ok: true }, 201);
 }

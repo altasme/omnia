@@ -31,7 +31,7 @@ export type Order = {
 };
 export type OrderListItem = { id: string; number: string; status: Stage; createdAt: string; customer: { name: string }; address: { region: string }; totalCentavos: number; payment: { status: PayStatus; method: { kind: string; name: string } | null } };
 export type PaymentMethodAdmin = { id: string; kind: "gcash" | "maya" | "bank" | "cod"; name: string; accountName: string; accountNumber: string; bankName: string; instructions: string; qrUrl: string; active: boolean };
-export type Inquiry = { id: string; createdAt: string; firstName: string; phone: string; email: string; status: "new" | "contacted" | "closed"; note: string; handledAt: string | null; handledBy: string | null };
+export type Inquiry = { id: string; createdAt: string; firstName: string; phone: string; email: string; message: string; status: "new" | "contacted" | "closed"; note: string; handledAt: string | null; handledBy: string | null };
 export type AdminProduct = Product & { live: boolean; reasons: string[] };
 export type Provider = { id: string; name: string; note: string; active: boolean; rules: { region: string; feeCentavos: number; eta: string; active: boolean }[] };
 

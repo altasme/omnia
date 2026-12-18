@@ -85,7 +85,7 @@ async function dashboard(env: Env) {
 
 // ---------- inquiries ----------
 const INQ = ["new", "contacted", "closed"] as const;
-const inquiryOut = (r: Record<string, any>) => ({ id: r.id, createdAt: r.created_at, firstName: r.first_name, phone: r.phone, email: r.email ?? "", status: r.status, note: r.note ?? "", handledAt: r.handled_at, handledBy: r.handled_by });
+const inquiryOut = (r: Record<string, any>) => ({ id: r.id, createdAt: r.created_at, firstName: r.first_name, phone: r.phone, email: r.email ?? "", message: r.message ?? "", status: r.status, note: r.note ?? "", handledAt: r.handled_at, handledBy: r.handled_by });
 async function inquiries(env: Env, req: Request, url: URL, seg: string[], admin: Admin) {
   const id = seg[1];
   if (!id && req.method === "GET") {
@@ -93,7 +93,7 @@ async function inquiries(env: Env, req: Request, url: URL, seg: string[], admin:
     const q = (url.searchParams.get("q") ?? "").trim().toLowerCase().slice(0, 60);
     const where: string[] = [], args: string[] = [];
     if ((INQ as readonly string[]).includes(status)) { where.push("status = ?"); args.push(status); }
-    if (q) { where.push("(LOWER(first_name) LIKE ? OR phone LIKE ? OR LOWER(COALESCE(email, '')) LIKE ?)"); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+    if (q) { where.push("(LOWER(first_name) LIKE ? OR phone LIKE ? OR LOWER(COALESCE(email, '')) LIKE ? OR LOWER(COALESCE(message, '')) LIKE ?)"); args.push(`%${q}%`, `%${q}%`, `%${q}%`, `%${q}%`); }
     const { results } = await env.DB.prepare(`SELECT * FROM inquiries ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY created_at DESC LIMIT 300`).bind(...args).all();
     return json({ inquiries: results.map(inquiryOut) });
   }
