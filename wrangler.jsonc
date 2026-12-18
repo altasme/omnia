@@ -12,6 +12,6 @@
   },
   "d1_databases": [{ "binding": "DB", "database_name": "omnia-bio-wellness", "database_id": "08901368-cdeb-4b37-9eec-31ed4386ff17", "migrations_dir": "migrations" }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "omnia-bio-wellness-media" }],
-  // "preview" allows sample products. Set to "production" at launch. SESSION_SECRET is a secret: set it in the dashboard, never here.
-  "vars": { "ENV_MODE": "preview" }
+  // "preview" allows sample products; "production" never shows them. SESSION_SECRET is a secret: set it in the dashboard, never here.
+  "vars": { "ENV_MODE": "production" }
 }

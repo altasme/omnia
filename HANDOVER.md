@@ -11,18 +11,18 @@ Read section 0 first. It is the short list of what must happen before this site 
 |---|---|---|---|
 | 1 | **BLOCKER** Sign in at `/admin` as `admin` and set your own password | Client / ALTAVENTURES | The account was created with a temporary password handed over privately. It is not written in this repo. The first sign in forces a change. Until then anyone who knows the temporary password can sign in |
 | 2 | **BLOCKER** Add at least one active payment method (`/admin/payments`) | Client | GCash, Maya, bank transfer, cash on delivery. Enter account details and upload a QR if you have one. With none active, customers are told Omnia will contact them |
-| 3 | **BLOCKER** Set delivery providers, fees and regions (`/admin/delivery`) | Client | Delete the preview provider "Sample delivery (delete before launch)" |
-| 4 | **BLOCKER** Add real products with photos and prices (`/admin/products`), then switch "Live on the website" on | Client | Delete the 3 "Sample product" records. In production builds samples are never shown, but remove them from the database so they cannot return |
+| 3 | **BLOCKER** Set delivery providers, fees and regions (`/admin/delivery`) | Client | Sample provider already removed |
+| 4 | **BLOCKER** Add real products with photos and prices (`/admin/products`), then switch "Live on the website" on | Client | Sample products already removed |
 | 5 | **BLOCKER** Add a direct contact channel (Messenger, WhatsApp, phone or email) in `/admin/website` | Client | Only Instagram is set. Order and floating chat links need a chat, call or email channel. `npm run check:launch` reads `src/content/site.ts`, so also put the value there |
 | 6 | **BLOCKER** Approve Privacy and Terms (`src/content/policies/*.md`) | Client / legal | Drafts. They now describe stored orders, receipts and inquiries. Agree a retention period for personal data |
 | 7 | Connect the repo in Cloudflare Workers Builds (section 2) | ALTAVENTURES / client | Replaces the temporary KV deployment. Then delete KV namespace `omnia-bio-wellness-site` |
-| 8 | Set `ENV_MODE` to `production` in `wrangler.jsonc`, build with `npm run build`, run `npm run check:launch` (must pass) | ALTAVENTURES | Never point the real domain at a preview build |
+| 8 | Production mode is set in `wrangler.jsonc`. Use `npm run build` as the Workers Builds build command and keep `npm run check:launch` passing | ALTAVENTURES | Never point the real domain at a preview build |
 | 9 | Point the domain (proposed `omniabio.altasme.com`) and set `VITE_SITE_URL` | ALTAVENTURES | |
 | 10 | Test the order flow end to end on a real Android phone and an iPhone | ALTAVENTURES | Not done. See section 6 |
 | 11 | Cloudflare Web Analytics token | Client | Needs a beacon token from the client's Cloudflare account |
 | 12 | Decide on moving the database near the Philippines | Client / ALTAVENTURES | Optional, see section 9 (admin speed) |
 
-One real looking order, `OB-261218-RSUF` (status Processing, payment unpaid), sits in the preview database from testing. Delete it from `/admin/orders` before launch, or move to a fresh database.
+Sample data (3 sample products, the sample delivery provider and the sample image) was removed from the live database on 2026-12-18, and the deployment now runs in production mode (`ENV_MODE=production`). The live database holds one product created in the admin ("Tirze") and two payment methods (GCash, Cash on delivery) entered by the client; review them before launch.
 
 ## 1. Delivered
 - **Customer routes (prerendered):** `/`, `/about`, `/products`, `/products/:slug`, `/cart`, `/checkout`, `/payment`, `/thank-you`, `/track-order`, `/faqs`, `/contact`, `/privacy`, `/terms`, branded 404. Cart, checkout, payment, thank you and track order are noindex and carry no search metadata. Products added in the admin after a build render in the browser from the API.
@@ -48,12 +48,12 @@ npm run deploy         # build, check:launch, wrangler deploy
 
 **Workers Builds (Git connected deploys).** Cloudflare dashboard, open the existing Worker `omnia-bio-wellness`, Settings, Builds, Connect. Choose `altasme/omnia` and authorize the GitHub app. Settings:
 - Production branch: `claude/hopeful-wright-xg8xa6` (switch to `main` once merged)
-- Build command: `npm run build:preview` for client review, then `npm run build` at launch
+- Build command: `npm run build` (production, no sample products)
 - Deploy command: `npx wrangler deploy` (not `npm run deploy`, which would stop on the launch check during review)
 - Node 22 is pinned by `.node-version`
 - Set the secret `SESSION_SECRET` (any long random string, never committed). Changing it signs every admin out.
 
-**Current preview deployment (temporary):** wrangler's asset upload returned 401 inside the build session, so the files of `dist/` were uploaded to Workers KV namespace `omnia-bio-wellness-site` and a Worker of the same name serves them. After Workers Builds succeeds, delete that namespace.
+**Current deployment (temporary, production mode):** wrangler's asset upload returned 401 inside the build session, so the files of `dist/` were uploaded to Workers KV namespace `omnia-bio-wellness-site` and a Worker of the same name serves them. After Workers Builds succeeds, delete that namespace.
 
 **New database:** `npx wrangler d1 migrations apply omnia-bio-wellness --remote` (migrations 0001 to 0004 are applied on the preview database), then create the admin user: `ADMIN_PASSWORD=... node scripts/seed-sql.mjs admin admin` and run the printed SQL with `wrangler d1 execute`. Set your own password at first sign in.
 
