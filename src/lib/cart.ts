@@ -5,7 +5,7 @@ import { formatPHP } from "./money";
 export type CartLine = { id: string; qty: number };
 export const MAX_QTY = 99;
 
-export const isPurchasable = (p: Product) => p.inquiryApproved && Number.isInteger(p.priceCentavos) && (p.priceCentavos as number) > 0;
+export const isPurchasable = (p: Product) => Number.isInteger(p.priceCentavos) && (p.priceCentavos as number) > 0;
 
 export function clampQty(n: number): number {
   return Number.isFinite(n) ? Math.min(MAX_QTY, Math.max(1, Math.trunc(n))) : 1;

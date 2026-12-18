@@ -28,8 +28,10 @@ export function parseProduct(env: Env, input: any, id: string): Product {
   const ev = input.approvalEvidence;
   const approvalEvidence = ev && (ev.authority || ev.reference || ev.checkedOn)
     ? { authority: str(ev.authority, 200, "Authority"), reference: str(ev.reference, 200, "Reference"), checkedOn: str(ev.checkedOn, 20, "Checked on") } : null;
-  if (!CLASSES.includes(input.classification)) bad("Choose a classification.", 422);
-  if (!REVIEW.includes(input.regulatoryReview)) bad("Choose a review status.", 422);
+  const classification = CLASSES.includes(input.classification) ? input.classification : "non_drug";
+  const regulatoryReview = REVIEW.includes(input.regulatoryReview) ? input.regulatoryReview : "pending";
+  if (input.visibility === "published" && (classification === "prescription" || classification === "investigational"))
+    bad("Prescription and investigational medicines can not be listed. Choose another product type or keep this product as a draft.", 422);
   const specs = Array.isArray(input.specifications) ? input.specifications.slice(0, 30) : [];
   const docs = Array.isArray(input.documentation) ? input.documentation.slice(0, 10) : [];
   const images = Array.isArray(input.images) ? input.images.slice(0, 12) : [];
@@ -41,8 +43,8 @@ export function parseProduct(env: Env, input: any, id: string): Product {
     documentation: docs.map((d: any) => ({ title: str(d?.title, 120, "Document title", true), url: mediaUrl(d?.url, "Document link"), verified: d?.verified === true })),
     priceCentavos: price == null ? null : price,
     visibility: input.visibility === "published" ? "published" : "draft",
-    regulatoryReview: input.regulatoryReview, classification: input.classification, approvalEvidence,
-    restricted: input.restricted === true, inquiryApproved: input.inquiryApproved === true,
+    regulatoryReview, classification, approvalEvidence,
+    restricted: input.restricted === true, inquiryApproved: true,
     featured: input.featured === true, isSample: isPreview(env) && input.isSample === true,
   };
   if (BLOCKED.test(JSON.stringify([p.name, p.slug, p.shortDescription, p.description, p.category]))) {

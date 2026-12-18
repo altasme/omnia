@@ -11,20 +11,16 @@ const good: Product = {
 const v = (o: Partial<Product>): Product => ({ ...good, id: o.id ?? "x", slug: o.slug ?? "x", ...o });
 const prod = { allowSamples: false };
 
-describe("eligibility fails closed (spec section 10)", () => {
-  it("accepts a fully verified non_drug or otc product", () => {
-    expect(partitionCatalog([good, v({ id: "o", slug: "o", classification: "otc" })], prod).eligible).toHaveLength(2);
+describe("eligibility (publishing is the only step; prescription and investigational medicines are never listed)", () => {
+  it("lists any published beauty or wellness product, with or without approval details", () => {
+    const bare = v({ id: "b", slug: "b", regulatoryReview: "pending", classification: "unknown", approvalEvidence: null, inquiryApproved: false });
+    expect(partitionCatalog([good, v({ id: "o", slug: "o", classification: "otc" }), bare], prod).eligible).toHaveLength(3);
   });
   const bad: [string, Partial<Product>][] = [
     ["draft", { visibility: "draft" }],
-    ["pending review", { regulatoryReview: "pending" }],
-    ["restricted review", { regulatoryReview: "restricted" }],
     ["prescription", { classification: "prescription" }],
     ["investigational", { classification: "investigational" }],
-    ["unknown classification", { classification: "unknown" }],
     ["restricted flag", { restricted: true }],
-    ["no evidence", { approvalEvidence: null }],
-    ["blank evidence", { approvalEvidence: { authority: "", reference: "x", checkedOn: "x" } }],
     ["sample in production", { isSample: true }],
   ];
   it.each(bad)("excludes %s", (_n, o) => {

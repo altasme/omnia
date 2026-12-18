@@ -9,10 +9,8 @@ import type { Product } from "../data/types";
 
 const REASON: Record<string, string> = {
   "visibility is not published": "Set visibility to Published",
-  "regulatory review is not approved": "Regulatory review must be Approved",
-  "classification is not non_drug or otc": "Classification must be Non-drug or Over the counter",
-  restricted: "Remove the Restricted flag",
-  "approval evidence missing": "Fill in the approval evidence (authority, reference, date checked)",
+  "prescription or investigational medicine": "Prescription and investigational medicines can not be listed",
+  restricted: "This product is flagged as restricted and can not be listed",
   "sample product in production": "Sample products are not allowed in production",
 };
 
@@ -28,7 +26,7 @@ export default function ProductsAdmin() {
   );
   return (
     <div>
-      <PageHeader title="Products" desc="Your catalogue and prices. A product appears on the website only when every approval check passes." actions={<Link to="/admin/products/new" className={btnPrimary}><Plus size={16} /> Add product</Link>} />
+      <PageHeader title="Products" desc="Your catalogue and prices. A product appears on the website as soon as it is published." actions={<Link to="/admin/products/new" className={btnPrimary}><Plus size={16} /> Add product</Link>} />
       {error && <Notice kind="error">{error}</Notice>}
       <Card pad={false}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-3 border-b border-silver px-3 pt-1 sm:px-4">
@@ -69,7 +67,7 @@ export default function ProductsAdmin() {
 
 const blank = (): Product => ({
   id: "", slug: "", name: "", category: null, images: [], shortDescription: "", description: "", specifications: [], documentation: [], priceCentavos: null,
-  visibility: "draft", regulatoryReview: "pending", classification: "unknown", approvalEvidence: null, restricted: false, inquiryApproved: false, featured: false, isSample: false,
+  visibility: "draft", regulatoryReview: "pending", classification: "non_drug", approvalEvidence: null, restricted: false, inquiryApproved: true, featured: false, isSample: false,
 });
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
 
@@ -87,12 +85,12 @@ export function ProductForm({ preview }: { preview: boolean }) {
   const set = <K extends keyof Product>(k: K, v: Product[K]) => setP((s) => ({ ...s, [k]: v }));
   const cents = price.trim() === "" ? null : parsePesos(price);
   const reasons = ineligibleReasons({ ...p, isSample: p.isSample }, { allowSamples: preview });
-  const canOrder = p.inquiryApproved && cents != null && cents > 0;
+  const canOrder = cents != null && cents > 0;
 
   async function save() {
     setErr(""); setOk("");
     if (price.trim() !== "" && cents === null) return setErr("Enter the price as a number, for example 1250 or 1250.50.");
-    const body = { ...p, priceCentavos: cents, approvalEvidence: p.approvalEvidence && (p.approvalEvidence.authority || p.approvalEvidence.reference || p.approvalEvidence.checkedOn) ? p.approvalEvidence : null };
+    const body = { ...p, priceCentavos: cents, inquiryApproved: true };
     setBusy(true);
     try {
       const r = isNew ? await adm<{ product: AdminProduct }>("/products", { method: "POST", json: body }) : await adm<{ product: AdminProduct }>(`/products/${id}`, { method: "PUT", json: body });
@@ -109,7 +107,6 @@ export function ProductForm({ preview }: { preview: boolean }) {
     try { const urls: string[] = []; for (const f of Array.from(files)) urls.push(await uploadPhoto(f)); set("images", [...p.images, ...urls.map((url) => ({ url, alt: "" }))]); } catch (e) { setErr(errText(e)); }
   }
   const move = (i: number, d: number) => { const a = [...p.images]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; set("images", a); };
-  const ev = p.approvalEvidence ?? { authority: "", reference: "", checkedOn: "" };
 
   if (error) return <Notice kind="error">{error}</Notice>;
   if (!isNew && !data) return <Loading rows={5} />;
@@ -187,35 +184,27 @@ export function ProductForm({ preview }: { preview: boolean }) {
             )}
           </Card>
 
-          <Card title="Regulatory approval" desc="Only non-drug or over the counter products, reviewed and approved with evidence on file, appear on the website. Do not enter an approval you have not checked.">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Visibility"><select className="input" value={p.visibility} onChange={(e) => set("visibility", e.target.value as Product["visibility"])}><option value="draft">Draft (hidden)</option><option value="published">Published</option></select></Field>
-              <Field label="Classification"><select className="input" value={p.classification} onChange={(e) => set("classification", e.target.value as Product["classification"])}>
-                <option value="unknown">Unknown</option><option value="non_drug">Non-drug</option><option value="otc">Over the counter</option><option value="prescription">Prescription (never listed)</option><option value="investigational">Investigational (never listed)</option></select></Field>
-              <Field label="Regulatory review"><select className="input" value={p.regulatoryReview} onChange={(e) => set("regulatoryReview", e.target.value as Product["regulatoryReview"])}><option value="pending">Pending</option><option value="approved">Approved</option><option value="restricted">Restricted</option></select></Field>
-              <div className="self-end pb-2"><Toggle label="Restricted product" checked={p.restricted} onChange={(v) => set("restricted", v)} /></div>
-              <Field label="Approving authority" hint="For example the agency that registered or classified it."><input className="input" value={ev.authority} onChange={(e) => set("approvalEvidence", { ...ev, authority: e.target.value })} /></Field>
-              <Field label="Registration or reference number"><input className="input" value={ev.reference} onChange={(e) => set("approvalEvidence", { ...ev, reference: e.target.value })} /></Field>
-              <Field label="Date you checked it"><input className="input" type="date" value={ev.checkedOn} onChange={(e) => set("approvalEvidence", { ...ev, checkedOn: e.target.value })} /></Field>
-            </div>
+          <Card title="Product type" desc="Prescription and investigational medicines can not be listed on the website.">
+            <Field label="Type"><select className="input" value={p.classification === "unknown" ? "non_drug" : p.classification} onChange={(e) => set("classification", e.target.value as Product["classification"])}>
+              <option value="non_drug">Beauty or wellness product</option><option value="otc">Over the counter</option><option value="prescription">Prescription medicine (can not be listed)</option><option value="investigational">Investigational (can not be listed)</option></select></Field>
           </Card>
         </div>
 
         <div className="space-y-6 lg:sticky lg:top-20">
           <Card title="Website status">
+            <div className="mb-4"><Toggle label="Live on the website" hint="Switch on, save, and the product is live." checked={p.visibility === "published"} onChange={(v) => set("visibility", v ? "published" : "draft")} /></div>
             <div aria-live="polite">
               {live ? <p className="flex items-center gap-2"><Badge tone="soft" dot>Will be live</Badge><span className="text-sm text-charcoal/80">once saved</span></p> : (<>
-                <p className="mb-2 flex items-center gap-2"><Badge tone="warn" dot>Not live</Badge><span className="text-sm text-charcoal/80">Still needed</span></p>
+                <p className="mb-2 flex items-center gap-2"><Badge tone="warn" dot>Not live</Badge><span className="text-sm text-charcoal/80">Why</span></p>
                 <ul className="list-disc space-y-1 pl-5 text-sm">{reasons.map((r) => <li key={r}>{REASON[r] ?? r}</li>)}</ul>
               </>)}
             </div>
           </Card>
           <Card title="Selling options">
             <div className="space-y-4">
-              <Toggle label="Customers can order this product" hint="Needs a price above zero." checked={p.inquiryApproved} onChange={(v) => set("inquiryApproved", v)} />
               <Toggle label="Feature on the home page" checked={p.featured} onChange={(v) => set("featured", v)} />
               {preview && <Toggle label="Sample product" hint="Preview builds only." checked={p.isSample} onChange={(v) => set("isSample", v)} />}
-              {!canOrder && p.inquiryApproved && <Notice kind="warn">Add a price greater than zero so customers can add this product to their cart.</Notice>}
+              {!canOrder && <Notice kind="info">Add a price greater than zero so customers can add this product to their cart. Without one, the product page shows a contact button instead.</Notice>}
             </div>
           </Card>
         </div>

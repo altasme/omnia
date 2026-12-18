@@ -4,9 +4,8 @@ import { primaryChannel } from "../../lib/cta";
 import { track } from "../../lib/analytics";
 import { Button } from "../ui/Button";
 
-// The CORE purchase action (renders in the PurchaseSlot position). Only for inquiryApproved products, only with a channel.
+// The CORE purchase action (renders in the PurchaseSlot position). Shown with a channel.
 export function InquiryButton({ product: p, variant = "primary" }: { product: Product; variant?: "primary" | "outline" }) {
-  if (!p.inquiryApproved) return null;
   const c = primaryChannel(`Hello, I would like to ask about: ${p.name}`);
   if (!c) return null;
   return (

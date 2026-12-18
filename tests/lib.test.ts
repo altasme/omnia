@@ -52,8 +52,8 @@ describe("cart", () => {
   const cat = [p("A", { id: "a", priceCentavos: 1000, inquiryApproved: true }), p("B", { id: "b", priceCentavos: null, inquiryApproved: true }), p("C", { id: "c", priceCentavos: 500, inquiryApproved: false })];
   it("clamps quantity", () => { expect(clampQty(0)).toBe(1); expect(clampQty(500)).toBe(99); expect(clampQty(NaN)).toBe(1); expect(clampQty(2.9)).toBe(2); });
   it("adds and merges lines", () => expect(addLine(addLine([], "a"), "a", 2)).toEqual([{ id: "a", qty: 3 }]));
-  it("reconcile drops unknown, unpriced, not inquiry-approved, duplicate, and malformed entries", () => {
-    expect(reconcile([{ id: "a", qty: 2 }, { id: "a", qty: 5 }, { id: "b", qty: 1 }, { id: "c", qty: 1 }, { id: "gone", qty: 1 }, null, "x"], cat)).toEqual([{ id: "a", qty: 2 }]);
+  it("reconcile drops unknown, unpriced, duplicate, and malformed entries", () => {
+    expect(reconcile([{ id: "a", qty: 2 }, { id: "a", qty: 5 }, { id: "b", qty: 1 }, { id: "c", qty: 1 }, { id: "gone", qty: 1 }, null, "x"], cat)).toEqual([{ id: "a", qty: 2 }, { id: "c", qty: 1 }]);
     expect(reconcile("garbage", cat)).toEqual([]);
   });
   it("prices in integer centavos and builds the message", () => {
