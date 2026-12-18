@@ -16,6 +16,7 @@ export type Order = {
   providerName: string | null; notes: string | null; trackingNumber: string | null; courier: string | null;
   shippedAt: string | null; completedAt: string | null; history: { at: string; status: string; by: string; note: string }[];
 };
+export type Inquiry = { id: string; createdAt: string; firstName: string; phone: string; email: string; status: "new" | "contacted" | "closed"; note: string; handledAt: string | null; handledBy: string | null };
 export type AdminProduct = Product & { live: boolean; reasons: string[] };
 export type Provider = { id: string; name: string; note: string; active: boolean; rules: { region: string; feeCentavos: number; eta: string; active: boolean }[] };
 

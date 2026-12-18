@@ -4,7 +4,7 @@ import { hasSlot, slotImage } from "../../data/runtime";
 
 // Closing band. Offers the live channels directly when they exist, otherwise the contact page.
 export function CTASection({ title, body, cta }: { title: string; body?: string; cta: { label: string; to: string } }) {
-  const channels = getChannels().filter((c) => c.id !== "facebook").slice(0, 2);
+  const channels = getChannels().filter((c) => c.id !== "facebook" && c.id !== "instagram").slice(0, 2);
   return (
     <section aria-labelledby="cta-h" className="on-dark relative isolate overflow-hidden bg-emerald">
       {hasSlot("cta.background") ? (

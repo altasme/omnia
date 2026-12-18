@@ -26,9 +26,9 @@ describe("search", () => {
 });
 
 describe("contact channels", () => {
-  it("hides null channels", () => expect(buildChannels({ email: null, phone: null, whatsapp: null, messenger: null, facebook: null }, "x")).toEqual([]));
+  it("hides null channels", () => expect(buildChannels({ email: null, phone: null, whatsapp: null, messenger: null, facebook: null, instagram: null }, "x")).toEqual([]));
   it("builds links", () => {
-    const c = buildChannels({ email: "a@b.co", phone: "+63 917 123 4567", whatsapp: "+63 917 123 4567", messenger: "omnia", facebook: null });
+    const c = buildChannels({ email: "a@b.co", phone: "+63 917 123 4567", whatsapp: "+63 917 123 4567", messenger: "omnia", facebook: null, instagram: null });
     expect(c.map((x) => x.href)).toEqual(["https://m.me/omnia", "https://wa.me/639171234567", "tel:+639171234567", "mailto:a@b.co"]);
   });
 });

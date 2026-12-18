@@ -98,3 +98,17 @@ export async function trackOrder(env: Env, req: Request) {
     trackingNumber: row.tracking_number, courier: row.courier, deliveryBy: row.provider_name, totalCentavos: row.total,
   }, 200, { "Cache-Control": "no-store" });
 }
+
+// Contact page inquiry. First name and mobile number are required, email is optional. Recorded for the admin to follow up.
+export async function createInquiry(env: Env, req: Request) {
+  const b = await readJson(req, 4_000);
+  if (b.hp) return json({ ok: true }, 201); // honeypot: bots get a silent success
+  if (!(await throttle(env, req, "inquiry", 5, 3600))) bad("Too many inquiries from this connection. Please try again later.", 429);
+  if (b.consent !== true) bad("Please confirm that you agree to the Privacy Policy.", 422);
+  const firstName = clean(b.firstName, 60, "First name");
+  const phone = clean(b.phone, 24, "Contact number"); if (!/^\+?[0-9 ()-]{7,20}$/.test(phone)) bad("Enter a valid contact number.", 422);
+  const email = clean(b.email, 120, "Email", false); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) bad("Enter a valid email address.", 422);
+  await env.DB.prepare("INSERT INTO inquiries (id, created_at, first_name, phone, email) VALUES (?, ?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), nowIso(), firstName, phone, email || null).run();
+  return json({ ok: true }, 201);
+}

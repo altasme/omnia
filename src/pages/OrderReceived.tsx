@@ -10,7 +10,7 @@ export function Component() {
   const [p] = useSearchParams();
   const no = (p.get("no") ?? "").replace(/[^A-Z0-9-]/gi, "").slice(0, 24);
   const total = Number(p.get("total"));
-  const channels = getChannels(no ? `Hello Omnia, my order number is ${no}.` : undefined).filter((c) => c.id !== "facebook");
+  const channels = getChannels(no ? `Hello Omnia, my order number is ${no}.` : undefined).filter((c) => c.id !== "facebook" && c.id !== "instagram");
   return (
     <>
       <Seo title="Order received" description="Your order has been received." path="/order-received" noindex />

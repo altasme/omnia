@@ -29,9 +29,10 @@ export type ContactConfig = {
   whatsapp: string | null; // international digits, no plus
   messenger: string | null; // Facebook page username or id
   facebook: string | null; // full page URL
+  instagram: string | null; // full profile URL
 };
 
-export type ChannelId = "messenger" | "whatsapp" | "phone" | "email" | "facebook";
+export type ChannelId = "messenger" | "whatsapp" | "phone" | "email" | "facebook" | "instagram";
 export type Channel = { id: ChannelId; label: string; href: string; external: boolean };
 
 export type Faq = { q: string; a: string };

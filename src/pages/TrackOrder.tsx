@@ -21,7 +21,7 @@ export function Component() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<Found | null>(null);
-  const channels = getChannels(order ? `Hello Omnia, my order number is ${order.number}.` : undefined).filter((c) => c.id !== "facebook");
+  const channels = getChannels(order ? `Hello Omnia, my order number is ${order.number}.` : undefined).filter((c) => c.id !== "facebook" && c.id !== "instagram");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

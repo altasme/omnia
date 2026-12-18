@@ -39,6 +39,7 @@ export async function adminRoute(env: Env, req: Request, url: URL): Promise<Resp
   switch (seg[0]) {
     case "stats": return stats(env);
     case "orders": return orders(env, req, url, seg, admin);
+    case "inquiries": return inquiries(env, req, url, seg, admin);
     case "products": return products(env, req, seg);
     case "delivery": return delivery(env, req, seg);
     case "content": return content(env, req, seg);
@@ -53,7 +54,39 @@ async function stats(env: Env) {
   for (const r of results) counts[r.status] = r.n;
   const prods = await allProducts(env);
   const live = prods.filter((p) => liveStatus(env, p).live).length;
-  return json({ orders: counts, products: { total: prods.length, live } });
+  const inq = await env.DB.prepare("SELECT COUNT(*) AS n FROM inquiries WHERE status = 'new'").first<{ n: number }>();
+  return json({ orders: counts, products: { total: prods.length, live }, inquiries: { new: inq?.n ?? 0 } });
+}
+
+// ---------- inquiries ----------
+const INQ = ["new", "contacted", "closed"] as const;
+const inquiryOut = (r: Record<string, any>) => ({ id: r.id, createdAt: r.created_at, firstName: r.first_name, phone: r.phone, email: r.email ?? "", status: r.status, note: r.note ?? "", handledAt: r.handled_at, handledBy: r.handled_by });
+async function inquiries(env: Env, req: Request, url: URL, seg: string[], admin: Admin) {
+  const id = seg[1];
+  if (!id && req.method === "GET") {
+    const status = url.searchParams.get("status") ?? "";
+    const q = (url.searchParams.get("q") ?? "").trim().toLowerCase().slice(0, 60);
+    const where: string[] = [], args: string[] = [];
+    if ((INQ as readonly string[]).includes(status)) { where.push("status = ?"); args.push(status); }
+    if (q) { where.push("(LOWER(first_name) LIKE ? OR phone LIKE ? OR LOWER(COALESCE(email, '')) LIKE ?)"); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
+    const { results } = await env.DB.prepare(`SELECT * FROM inquiries ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY created_at DESC LIMIT 300`).bind(...args).all();
+    return json({ inquiries: results.map(inquiryOut) });
+  }
+  if (!id) return json({ error: "Not found" }, 404);
+  if (req.method === "PATCH") {
+    const b = await readJson(req, 4_000);
+    const row = await env.DB.prepare("SELECT * FROM inquiries WHERE id = ?").bind(id).first<Record<string, any>>();
+    if (!row) return json({ error: "Inquiry not found." }, 404);
+    const status = b.status === undefined ? row.status : String(b.status);
+    if (!(INQ as readonly string[]).includes(status)) bad("Unknown status.", 422);
+    const note = b.note === undefined ? (row.note ?? "") : String(b.note).slice(0, 1000);
+    const changed = status !== row.status;
+    await env.DB.prepare("UPDATE inquiries SET status = ?, note = ?, handled_at = ?, handled_by = ? WHERE id = ?")
+      .bind(status, note || null, changed ? (status === "new" ? null : nowIso()) : row.handled_at, changed ? (status === "new" ? null : admin.username) : row.handled_by, id).run();
+    return json({ inquiry: inquiryOut((await env.DB.prepare("SELECT * FROM inquiries WHERE id = ?").bind(id).first())!) });
+  }
+  if (req.method === "DELETE") { await env.DB.prepare("DELETE FROM inquiries WHERE id = ?").bind(id).run(); return json({ ok: true }); }
+  return json({ error: "Not found" }, 404);
 }
 
 // ---------- orders ----------

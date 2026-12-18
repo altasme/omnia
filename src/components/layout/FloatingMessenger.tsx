@@ -5,7 +5,7 @@ import { track } from "../../lib/analytics";
 // Hidden when no channel exists (G2). Sits bottom right; the layout reserves space so it never covers content.
 export function FloatingMessenger() {
   const c = primaryChannel();
-  if (!c) return null;
+  if (!c || c.id === "facebook" || c.id === "instagram") return null; // social profiles are not a quick chat or call action
   const Icon = c.id === "phone" ? Phone : c.id === "email" ? Mail : MessageCircle;
   return (
     <a href={c.href} {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} onClick={() => track("inquiry_click", { channel: c.id })}

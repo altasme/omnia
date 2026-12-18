@@ -21,7 +21,7 @@ export function Component() {
   const { featured, categories } = live;
   const h = HOME;
   const faqs = FAQS.flatMap((g) => g.items).slice(0, h.faq.count);
-  const channels = getChannels().filter((c) => c.id !== "facebook");
+  const channels = getChannels().filter((c) => c.id !== "facebook" && c.id !== "instagram");
   return (
     <>
       <Seo {...SEO.pages.home} path="/" home />

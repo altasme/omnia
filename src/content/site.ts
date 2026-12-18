@@ -20,6 +20,16 @@ export const CONTACT: ContactConfig = {
   whatsapp: null,
   messenger: null,
   facebook: null,
+  instagram: "https://www.instagram.com/omniabiowellness",
+};
+
+export const CONTACT_PAGE = {
+  title: "Let's Connect.",
+  intro: "Send us an inquiry or reach us through any channel below. We would be glad to hear from you.",
+  formTitle: "Send us an inquiry",
+  formIntro: "Leave your details and our team will get back to you.",
+  success: "Thank you. We received your inquiry and will contact you soon.",
+  channelsTitle: "Find us online",
 };
 
 export const NAV = [

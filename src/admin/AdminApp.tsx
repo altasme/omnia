@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-ro
 import { Helmet } from "react-helmet-async";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight, Check, ClipboardList, ExternalLink, Eye, EyeOff, LayoutDashboard, ListChecks, LogOut, Menu, Package, PackageCheck, PanelsTopLeft, ShieldCheck, Truck, UserCog, X, Circle, Clock } from "lucide-react";
+import { ArrowUpRight, Check, ClipboardList, Inbox, ExternalLink, Eye, EyeOff, LayoutDashboard, ListChecks, LogOut, Menu, Package, PackageCheck, PanelsTopLeft, ShieldCheck, Truck, UserCog, X, Circle, Clock } from "lucide-react";
 import { adm, fmtDate, STAGES, stageLabel, type Order, type Provider } from "./adminApi";
 import { Avatar, btnGhost, btnOutline, btnPrimary, Card, Empty, errText, Field, Loading, Notice, PageHeader, StageBadge, useData } from "./ui";
 import { formatPHP } from "../lib/money";
@@ -11,9 +11,10 @@ import OrdersAdmin, { OrderDetail } from "./OrdersAdmin";
 import ProductsAdmin, { ProductForm } from "./ProductsAdmin";
 import DeliveryAdmin from "./DeliveryAdmin";
 import WebsiteAdmin from "./WebsiteAdmin";
+import InquiriesAdmin from "./InquiriesAdmin";
 
 type Me = { admin: { username: string; role: string; mustChange: boolean }; preview: boolean };
-type Stats = { orders: Record<string, number>; products: { total: number; live: number } };
+type Stats = { orders: Record<string, number>; products: { total: number; live: number }; inquiries: { new: number } };
 const Counts = createContext<Stats | null>(null);
 
 export default function AdminApp() {
@@ -152,15 +153,15 @@ function ForcedPassword({ onDone }: { onDone: () => void }) {
 
 const NAV_GROUPS = [
   { label: "Overview", items: [{ to: "/admin", label: "Dashboard", Icon: LayoutDashboard, end: true }] },
-  { label: "Sales", items: [{ to: "/admin/orders", label: "Orders", Icon: ClipboardList, badge: true }, { to: "/admin/products", label: "Products", Icon: Package }, { to: "/admin/delivery", label: "Delivery", Icon: Truck }] },
+  { label: "Sales", items: [{ to: "/admin/orders", label: "Orders", Icon: ClipboardList, badge: "orders" }, { to: "/admin/inquiries", label: "Inquiries", Icon: Inbox, badge: "inquiries" }, { to: "/admin/products", label: "Products", Icon: Package }, { to: "/admin/delivery", label: "Delivery", Icon: Truck }] },
   { label: "Storefront", items: [{ to: "/admin/website", label: "Website", Icon: PanelsTopLeft }] },
   { label: "Settings", items: [{ to: "/admin/account", label: "Account", Icon: UserCog }] },
 ];
-const CRUMB: Record<string, string> = { orders: "Orders", products: "Products", delivery: "Delivery", website: "Website", account: "Account" };
+const CRUMB: Record<string, string> = { orders: "Orders", inquiries: "Inquiries", products: "Products", delivery: "Delivery", website: "Website", account: "Account" };
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const stats = useContext(Counts);
-  const waiting = stats?.orders.processing ?? 0;
+  const counts: Record<string, number> = { orders: stats?.orders.processing ?? 0, inquiries: stats?.inquiries.new ?? 0 };
   return (
     <nav aria-label="Admin" className="space-y-6">
       {NAV_GROUPS.map((g) => (
@@ -173,7 +174,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
                   className={({ isActive }) => `group relative flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors ${isActive ? "bg-white/12 text-white" : "text-white/80 hover:bg-white/8 hover:text-white"}`}>
                   {({ isActive }) => (<>
                     <Icon size={18} className={isActive ? "text-mint" : "text-mint/80"} aria-hidden="true" /><span className="flex-1">{label}</span>
-                    {"badge" in rest && waiting > 0 && <span className="rounded-full bg-mint px-2 py-0.5 text-xs font-semibold text-emerald" aria-label={`${waiting} waiting`}>{waiting}</span>}
+                    {"badge" in rest && (counts[rest.badge as string] ?? 0) > 0 && <span className="rounded-full bg-mint px-2 py-0.5 text-xs font-semibold text-emerald" aria-label={`${counts[rest.badge as string]} waiting`}>{counts[rest.badge as string]}</span>}
                   </>)}
                 </NavLink>
               </li>
@@ -251,6 +252,7 @@ function Shell({ me, onOut }: { me: Me; onOut: () => void }) {
               <Route index element={<Overview me={me} />} />
               <Route path="orders" element={<OrdersAdmin />} />
               <Route path="orders/:id" element={<OrderDetail />} />
+              <Route path="inquiries" element={<InquiriesAdmin />} />
               <Route path="products" element={<ProductsAdmin />} />
               <Route path="products/:id" element={<ProductForm preview={me.preview} />} />
               <Route path="delivery" element={<DeliveryAdmin />} />
@@ -313,7 +315,7 @@ function Overview({ me }: { me: Me }) {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`${hello}, ${me.admin.username}`} desc={stats ? (o.processing ? `${o.processing} order${o.processing === 1 ? "" : "s"} waiting to be processed.` : "No orders are waiting. Nice and quiet.") : "Here is what is happening in your store."} />
+      <PageHeader title={`${hello}, ${me.admin.username}`} desc={stats ? [o.processing ? `${o.processing} order${o.processing === 1 ? "" : "s"} waiting to be processed.` : "No orders are waiting.", stats.inquiries.new ? `${stats.inquiries.new} new inquir${stats.inquiries.new === 1 ? "y" : "ies"}.` : ""].filter(Boolean).join(" ") : "Here is what is happening in your store."} />
 
       {!stats ? <Loading rows={1} /> : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
