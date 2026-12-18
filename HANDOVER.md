@@ -95,4 +95,5 @@ Cloudflare account and Workers project: to be created by ALTAVENTURES. No creden
 - **Quality page removed** (route, nav link, page and its copy). Product pages no longer show the regulatory record; eligibility is still enforced server side and shown only in the admin.
 - **Home:** hero buttons, the three trust points and the quality and transparency section are removed.
 - **Hero buttons** are Explore the shop (`/products`) and Track your order (`/track-order`). The tracking page needs the order number plus the mobile number used on the order (last 9 digits compared), is throttled to 10 tries per 15 minutes, gives one generic error for a wrong number or order, and shows only the stage, dates, courier and tracking number.
+- **Admin redesign:** `/admin` now has a branded SaaS style console (sidebar navigation, dashboard with order counts and store setup checklist, tabbed and searchable lists, card based forms, switches, status badges, mobile drawer). The visual rules are in `DESIGN.md` under Admin console.
 - **Copy** was rewritten in a beauty and wellness voice; FAQs are about ordering, delivery and support.

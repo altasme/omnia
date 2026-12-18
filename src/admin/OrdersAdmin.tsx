@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Check, ClipboardList, Mail, MapPin, Phone, Search, StickyNote, Truck } from "lucide-react";
 import { adm, fmtDate, stageLabel, STAGES, type Order } from "./adminApi";
-import { Badge, btnOutline, btnPrimary, card, errText, Field, Notice, useData } from "./ui";
+import { Avatar, btnOutline, btnPrimary, Card, Empty, errText, Field, Loading, Notice, PageHeader, StageBadge, useData } from "./ui";
 import { formatPHP } from "../lib/money";
 import { regionLabel } from "../data/regions";
-
-const tone = (s: string) => (s === "completed" ? "dark" : s === "shipped" ? "soft" : "plain") as "dark" | "soft" | "plain";
 
 export default function OrdersAdmin() {
   const [params, setParams] = useSearchParams();
@@ -13,33 +12,75 @@ export default function OrdersAdmin() {
   const [text, setText] = useState(q);
   useEffect(() => { const t = setTimeout(() => { const p = new URLSearchParams(params); text ? p.set("q", text) : p.delete("q"); setParams(p, { replace: true }); }, 300); return () => clearTimeout(t); }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
   const { data, error } = useData(() => adm<{ orders: Order[] }>(`/orders?${new URLSearchParams({ ...(status && { status }), ...(q && { q }) })}`), [status, q]);
-  const tab = (id: string, label: string) => (
+  const { data: stats } = useData(() => adm<{ orders: Record<string, number> }>("/stats"));
+  const total = stats ? Object.values(stats.orders).reduce((a, b) => a + b, 0) : null;
+  const tab = (id: string, label: string, n: number | null | undefined) => (
     <button key={id} onClick={() => { const p = new URLSearchParams(params); id ? p.set("status", id) : p.delete("status"); setParams(p, { replace: true }); }}
-      className={`min-h-11 rounded-brand px-4 text-[0.9375rem] font-medium ${status === id ? "bg-emerald text-white" : "border border-silver bg-white hover:border-emerald"}`} aria-pressed={status === id}>{label}</button>
+      className={`inline-flex min-h-10 items-center gap-2 border-b-2 px-4 text-sm font-medium transition-colors ${status === id ? "border-emerald text-emerald" : "border-transparent text-charcoal/75 hover:text-charcoal"}`} aria-pressed={status === id}>
+      {label}{n != null && <span className={`tnum rounded-full px-2 py-0.5 text-xs ${status === id ? "bg-emerald text-white" : "bg-silver/70 text-charcoal/80"}`}>{n}</span>}
+    </button>
   );
   return (
-    <div className="space-y-6">
-      <h1 className="text-4xl">Orders</h1>
-      <div className="flex flex-wrap items-center gap-2">{tab("", "All")}{STAGES.map((s) => tab(s.id, s.label))}
-        <input className="input ml-auto w-full sm:w-72" type="search" placeholder="Search order, name or tracking" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search orders" /></div>
-      {error && <Notice kind="error">{error}</Notice>}
-      {!data ? <p>Loading...</p> : data.orders.length === 0 ? <p className="text-charcoal/80">No orders found.</p> : (
-        <div className="overflow-x-auto rounded-brand border border-silver bg-white">
-          <table className="w-full min-w-[640px] text-left text-[0.9375rem]">
-            <thead className="border-b border-silver text-sm text-charcoal/80"><tr><th className="p-3">Order</th><th className="p-3">Customer</th><th className="p-3">Region</th><th className="p-3">Total</th><th className="p-3">Stage</th><th className="p-3">Placed</th></tr></thead>
-            <tbody className="divide-y divide-silver">
-              {data.orders.map((o) => (
-                <tr key={o.id} className="hover:bg-pale-green">
-                  <td className="p-3 font-medium"><Link to={`/admin/orders/${o.id}`} className="text-emerald underline underline-offset-4">{o.number}</Link></td>
-                  <td className="p-3">{o.customer.name}</td><td className="p-3">{o.address.region}</td>
-                  <td className="p-3">{formatPHP(o.totalCentavos)}</td><td className="p-3"><Badge tone={tone(o.status)}>{stageLabel(o.status)}</Badge></td><td className="p-3 text-charcoal/80">{fmtDate(o.createdAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <div>
+      <PageHeader title="Orders" desc="Every order placed on the website. Open one to update its stage." />
+      <Card pad={false}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3 border-b border-silver px-3 pt-1 sm:px-4">
+          <div className="-mb-px flex flex-wrap">{tab("", "All", total)}{STAGES.map((s) => tab(s.id, s.label, stats?.orders[s.id] ?? null))}</div>
+          <label className="relative my-2 ml-auto w-full sm:w-72">
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal/60" aria-hidden="true" />
+            <input className="input !pl-9" type="search" placeholder="Search order, name or tracking" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search orders" />
+          </label>
         </div>
-      )}
+        {error && <div className="p-4"><Notice kind="error">{error}</Notice></div>}
+        {!data ? <div className="p-5"><Loading /></div> : data.orders.length === 0 ? (
+          <Empty icon={ClipboardList} title={q || status ? "No orders match" : "No orders yet"} body={q || status ? "Try another stage or search term." : "Orders appear here as soon as customers place them."} />
+        ) : (<>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left text-sm">
+              <thead><tr><th className="th">Order</th><th className="th">Customer</th><th className="th">Region</th><th className="th">Stage</th><th className="th text-right">Total</th><th className="th">Placed</th></tr></thead>
+              <tbody>
+                {data.orders.map((o) => (
+                  <tr key={o.id} className="row-link">
+                    <td className="td font-semibold"><Link to={`/admin/orders/${o.id}`} className="text-emerald hover:underline">{o.number}</Link></td>
+                    <td className="td"><span className="flex items-center gap-3"><Avatar name={o.customer.name} />{o.customer.name}</span></td>
+                    <td className="td text-charcoal/80">{regionLabel(o.address.region)}</td>
+                    <td className="td"><StageBadge stage={o.status} label={stageLabel(o.status)} /></td>
+                    <td className="td tnum text-right font-semibold">{formatPHP(o.totalCentavos)}</td>
+                    <td className="td whitespace-nowrap text-charcoal/75">{fmtDate(o.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ul className="divide-y divide-silver md:hidden">
+            {data.orders.map((o) => (
+              <li key={o.id}><Link to={`/admin/orders/${o.id}`} className="block space-y-2 px-4 py-4">
+                <span className="flex items-center justify-between gap-3"><span className="font-semibold text-emerald">{o.number}</span><StageBadge stage={o.status} label={stageLabel(o.status)} /></span>
+                <span className="flex items-center justify-between gap-3 text-sm"><span className="flex items-center gap-2"><Avatar name={o.customer.name} size={28} />{o.customer.name}</span><span className="tnum font-semibold">{formatPHP(o.totalCentavos)}</span></span>
+                <span className="block text-xs text-charcoal/70">{regionLabel(o.address.region)} · {fmtDate(o.createdAt)}</span>
+              </Link></li>
+            ))}
+          </ul>
+        </>)}
+      </Card>
     </div>
+  );
+}
+
+function Stepper({ status }: { status: string }) {
+  const at = STAGES.findIndex((s) => s.id === status);
+  return (
+    <ol className="flex items-center" aria-label="Order stage">
+      {STAGES.map((s, i) => (
+        <li key={s.id} aria-current={i === at ? "step" : undefined} className="flex flex-1 items-center last:flex-none">
+          <span className="flex items-center gap-2.5">
+            <span className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${i < at ? "bg-emerald text-white" : i === at ? "bg-emerald text-white ring-4 ring-mint" : "border border-[#8d9a97] bg-white text-charcoal/60"}`}>{i < at ? <Check size={16} /> : i + 1}</span>
+            <span className={`hidden text-sm font-medium sm:block ${i <= at ? "text-charcoal" : "text-charcoal/60"}`}>{s.label}</span>
+          </span>
+          {i < STAGES.length - 1 && <span className={`mx-3 h-0.5 flex-1 rounded ${i < at ? "bg-emerald" : "bg-silver"}`} aria-hidden="true" />}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -55,66 +96,86 @@ export function OrderDetail() {
     try { setData(await adm<{ order: Order }>(`/orders/${id}`, { method: "PATCH", json: body })); setOk(done); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
   }
   if (error) return <Notice kind="error">{error}</Notice>;
-  if (!o) return <p>Loading...</p>;
-  const step = STAGES.findIndex((s) => s.id === o.status);
+  if (!o) return <Loading rows={5} />;
   const a = o.address;
   return (
-    <div className="space-y-8">
-      <p><Link to="/admin/orders" className="text-sm font-medium text-forest underline underline-offset-4">All orders</Link></p>
-      <div className="flex flex-wrap items-center gap-3"><h1 className="text-4xl">{o.number}</h1><Badge tone={tone(o.status)}>{stageLabel(o.status)}</Badge></div>
+    <div>
+      <PageHeader back={{ to: "/admin/orders", label: "All orders" }}
+        title={<span className="flex flex-wrap items-center gap-3">{o.number}<StageBadge stage={o.status} label={stageLabel(o.status)} /></span>}
+        desc={`Placed ${fmtDate(o.createdAt)}`} />
 
-      <ol className="grid gap-2 sm:grid-cols-3" aria-label="Order stage">
-        {STAGES.map((s, i) => <li key={s.id} aria-current={i === step ? "step" : undefined} className={`rounded-brand border p-3 text-center font-medium ${i <= step ? "border-emerald bg-emerald text-white" : "border-silver bg-white text-charcoal/70"}`}>{s.label}</li>)}
-      </ol>
+      <div className="mb-6 rounded-lg border border-silver bg-white px-5 py-5 shadow-[0_1px_2px_rgba(6,78,69,0.05)]"><Stepper status={o.status} /></div>
 
-      <section className={`${card} space-y-4`} aria-labelledby="stage-h">
-        <h2 id="stage-h" className="text-2xl">Update stage</h2>
-        {o.status === "processing" && (
-          <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); patch({ status: "shipped", trackingNumber: tracking, courier }, "Marked as shipped out."); }}>
-            <Field label="Tracking number (required)"><input className="input" required value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={60} autoComplete="off" /></Field>
-            <Field label="Courier"><input className="input" value={courier} onChange={(e) => setCourier(e.target.value)} maxLength={60} /></Field>
-            <div className="sm:col-span-2"><button className={btnPrimary} disabled={busy || !tracking.trim()}>Mark as shipped out</button></div>
-          </form>
-        )}
-        {o.status === "shipped" && (
-          <div className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Tracking number"><input className="input" value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={60} /></Field>
-              <Field label="Courier"><input className="input" value={courier} onChange={(e) => setCourier(e.target.value)} maxLength={60} /></Field>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-6">
+          <Card title="Update stage" desc={o.status === "processing" ? "Shipping an order needs a tracking number." : o.status === "shipped" ? "Mark it completed once it has been delivered." : "This order is complete."}>
+            <div className="space-y-4">
+              {o.status === "processing" && (
+                <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); patch({ status: "shipped", trackingNumber: tracking, courier }, "Marked as shipped out."); }}>
+                  <Field label="Tracking number (required)"><input className="input" required value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={60} autoComplete="off" placeholder="e.g. PH1234567890" /></Field>
+                  <Field label="Courier"><input className="input" value={courier} onChange={(e) => setCourier(e.target.value)} maxLength={60} /></Field>
+                  <div className="sm:col-span-2"><button className={btnPrimary} disabled={busy || !tracking.trim()}><Truck size={16} /> Mark as shipped out</button></div>
+                </form>
+              )}
+              {o.status === "shipped" && (<>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Tracking number"><input className="input" value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={60} /></Field>
+                  <Field label="Courier"><input className="input" value={courier} onChange={(e) => setCourier(e.target.value)} maxLength={60} /></Field>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button className={btnOutline} disabled={busy || !tracking.trim() || tracking === (o.trackingNumber ?? "")} onClick={() => patch({ trackingNumber: tracking, courier }, "Tracking updated.")}>Save tracking</button>
+                  <button className={btnPrimary} disabled={busy} onClick={() => patch({ status: "completed" }, "Marked as completed.")}><Check size={16} /> Mark as completed</button>
+                </div>
+              </>)}
+              {o.status === "completed" && <p className="text-sm">Completed{o.completedAt ? ` on ${fmtDate(o.completedAt)}` : ""}.{o.trackingNumber && <> Tracking <strong>{o.trackingNumber}</strong>{o.courier && ` (${o.courier})`}.</>}</p>}
+              {err && <Notice kind="error">{err}</Notice>}{ok && <Notice kind="ok">{ok}</Notice>}
             </div>
-            <div className="flex flex-wrap gap-3">
-              <button className={btnOutline} disabled={busy || !tracking.trim() || tracking === (o.trackingNumber ?? "")} onClick={() => patch({ trackingNumber: tracking, courier }, "Tracking updated.")}>Save tracking</button>
-              <button className={btnPrimary} disabled={busy} onClick={() => patch({ status: "completed" }, "Marked as completed.")}>Mark as completed</button>
-            </div>
-          </div>
-        )}
-        {o.status === "completed" && <p>This order is completed.{o.trackingNumber && <> Tracking: <strong>{o.trackingNumber}</strong>{o.courier && ` (${o.courier})`}.</>}</p>}
-        {err && <Notice kind="error">{err}</Notice>}{ok && <Notice kind="ok">{ok}</Notice>}
-      </section>
+          </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className={card}><h2 className="mb-3 text-2xl">Customer</h2>
-          <p className="font-medium">{o.customer.name}</p>
-          <p><a className="text-emerald underline underline-offset-4" href={`tel:${o.customer.phone}`}>{o.customer.phone}</a></p>
-          {o.customer.email && <p><a className="text-emerald underline underline-offset-4" href={`mailto:${o.customer.email}`}>{o.customer.email}</a></p>}
-          <h3 className="mb-1 mt-5 font-semibold">Delivery address</h3>
-          <p>{a.street}<br />{a.barangay}, {a.city}<br />{a.province} {a.postal}<br />{regionLabel(a.region)}</p>
-          {o.notes && <><h3 className="mb-1 mt-5 font-semibold">Customer notes</h3><p className="whitespace-pre-wrap">{o.notes}</p></>}
-        </section>
-        <section className={card}><h2 className="mb-3 text-2xl">Items</h2>
-          <ul className="divide-y divide-silver">{o.items.map((i) => <li key={i.id} className="flex justify-between gap-4 py-2"><span>{i.qty} x {i.name}</span><span>{formatPHP(i.unitCentavos * i.qty)}</span></li>)}</ul>
-          <dl className="mt-3 space-y-1 border-t border-silver pt-3">
-            <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatPHP(o.subtotalCentavos)}</dd></div>
-            <div className="flex justify-between"><dt>Delivery{o.providerName && ` (${o.providerName})`}</dt><dd>{formatPHP(o.deliveryFeeCentavos)}</dd></div>
-            <div className="flex justify-between border-t border-silver pt-2 text-lg font-semibold"><dt>Total</dt><dd>{formatPHP(o.totalCentavos)}</dd></div>
-          </dl>
-          <p className="mt-3 text-sm text-charcoal/80">Payment is arranged by you with the customer. Prices are as listed when the order was placed.</p>
-        </section>
+          <Card title="Items" pad={false}>
+            <ul className="divide-y divide-silver">
+              {o.items.map((i) => (
+                <li key={i.id} className="flex items-center justify-between gap-4 px-5 py-3.5">
+                  <span><span className="block font-medium">{i.name}</span><span className="tnum text-xs text-charcoal/70">{formatPHP(i.unitCentavos)} x {i.qty}</span></span>
+                  <span className="tnum font-medium">{formatPHP(i.unitCentavos * i.qty)}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="space-y-1.5 border-t border-silver bg-off-white px-5 py-4 text-sm">
+              <div className="flex justify-between"><dt className="text-charcoal/80">Subtotal</dt><dd className="tnum">{formatPHP(o.subtotalCentavos)}</dd></div>
+              <div className="flex justify-between"><dt className="text-charcoal/80">Delivery{o.providerName && ` (${o.providerName})`}</dt><dd className="tnum">{formatPHP(o.deliveryFeeCentavos)}</dd></div>
+              <div className="flex justify-between border-t border-silver pt-2 text-base font-semibold"><dt>Total</dt><dd className="tnum">{formatPHP(o.totalCentavos)}</dd></div>
+            </dl>
+            <p className="px-5 pb-4 pt-3 text-xs text-charcoal/70">Payment is arranged by you with the customer. Prices are as listed when the order was placed.</p>
+          </Card>
+
+          <Card title="Activity">
+            <ol className="relative space-y-5 border-l border-silver pl-6">
+              {[...o.history].reverse().map((h, i) => (
+                <li key={i} className="relative">
+                  <span className="absolute -left-[31px] top-1 grid size-4 place-items-center rounded-full border-2 border-white bg-forest" aria-hidden="true" />
+                  <p className="text-sm"><span className="font-semibold">{stageLabel(h.status)}</span><span className="text-charcoal/80"> · {h.note}</span></p>
+                  <p className="text-xs text-charcoal/70">{fmtDate(h.at)} by {h.by}</p>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card title="Customer">
+            <div className="flex items-center gap-3"><Avatar name={o.customer.name} size={40} /><p className="font-semibold">{o.customer.name}</p></div>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              <li className="flex items-center gap-2.5"><Phone size={16} className="text-forest" aria-hidden="true" /><a className="text-emerald hover:underline" href={`tel:${o.customer.phone}`}>{o.customer.phone}</a></li>
+              {o.customer.email && <li className="flex items-center gap-2.5"><Mail size={16} className="text-forest" aria-hidden="true" /><a className="break-all text-emerald hover:underline" href={`mailto:${o.customer.email}`}>{o.customer.email}</a></li>}
+            </ul>
+          </Card>
+          <Card title="Delivery address">
+            <div className="flex gap-2.5 text-sm"><MapPin size={16} className="mt-0.5 shrink-0 text-forest" aria-hidden="true" /><p>{a.street}<br />{a.barangay}, {a.city}<br />{a.province} {a.postal}<br /><span className="font-medium">{regionLabel(a.region)}</span></p></div>
+          </Card>
+          {o.notes && <Card title="Customer notes"><div className="flex gap-2.5 text-sm"><StickyNote size={16} className="mt-0.5 shrink-0 text-forest" aria-hidden="true" /><p className="whitespace-pre-wrap">{o.notes}</p></div></Card>}
+        </div>
       </div>
-
-      <section className={card}><h2 className="mb-3 text-2xl">History</h2>
-        <ol className="space-y-2">{o.history.map((h, i) => <li key={i} className="flex flex-wrap gap-x-3"><span className="text-charcoal/80">{fmtDate(h.at)}</span><span className="font-medium">{stageLabel(h.status)}</span><span>{h.note}</span><span className="text-charcoal/70">by {h.by}</span></li>)}</ol>
-      </section>
     </div>
   );
 }

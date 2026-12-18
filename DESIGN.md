@@ -257,3 +257,14 @@ Radix accordion between Silver rules. Questions are display-face 1.25 to 1.5rem 
 - **Don't** use uppercase button labels; the only spaced caps is the Bio Wellness wordmark lockup in the logo, which is a brand lockup and not a pattern for labels.
 - **Don't** add hard offset shadows; depth is hairlines, with one soft shadow reserved for the floating contact button and the bag drawer.
 - **Don't** use em or en dashes in copy.
+
+## Admin console (/admin)
+
+The admin is product UI for staff, not the storefront, so it follows its own compact scale on the same nine brand tokens.
+
+- **Shell:** Emerald sidebar (256px, drawer on phones) with grouped navigation (Overview, Sales, Storefront, Settings), a white top bar with breadcrumbs, content on Off-white, white cards with a 1px Silver border and a hairline shadow.
+- **Type:** Inter only. Page titles 1.5rem 650, card titles 1rem 600, body 0.9375rem. Table headers are small uppercase Inter 600 on Off-white, a deliberate admin exception to the storefront's no uppercase labels rule.
+- **Controls:** 44px inputs with a 6px radius, 40px buttons, 8px cards. Visible 2px Forest focus ring (Mint on the sidebar). Switches replace bare checkboxes for on/off settings.
+- **Status:** one badge family. Processing is amber, Shipped out is Mint on Pale Green, Completed is Emerald, errors are a restrained red. These semantic tones exist only inside the admin.
+- **Structure:** every page is a PageHeader (title, one line of help, actions) over Cards. Lists have tabs with counts, search, and a card layout on phones. Forms put long content in cards on the left and status and options in a sticky panel on the right.
+
