@@ -46,6 +46,8 @@ export const HOME = {
   hero: {
     title: "Wellness, Beautifully Considered.",
     body: "Discover Omnia Bio Wellness, a beauty and wellness brand built around lovely products, simple rituals, and a fresh, modern way to feel your best.",
+    primary: { label: "Explore the shop", to: "/products" },
+    secondary: { label: "Track your order", to: "/track-order" },
   },
   intro: {
     title: "A Fresh Take on Wellness.",

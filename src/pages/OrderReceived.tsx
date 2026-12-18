@@ -27,6 +27,7 @@ export function Component() {
           <p className="mt-6 text-sm text-charcoal/80">No payment was taken on this website.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button to="/products">Continue shopping</Button>
+            <Button to="/track-order" variant="outline">Track your order</Button>
             {channels.map((c) => <Button key={c.id} href={c.href} external={c.external} variant="outline">{c.label}</Button>)}
           </div>
         </div>

@@ -1,6 +1,6 @@
 import type { Env } from "./env";
 import { adminRoute } from "./admin";
-import { createOrder, deliveryOptions, publicCatalog, publicContent } from "./public";
+import { createOrder, trackOrder, deliveryOptions, publicCatalog, publicContent } from "./public";
 import { eligibleProducts } from "./products";
 import { HttpError, isPreview, json, SECURITY } from "./util";
 
@@ -49,6 +49,7 @@ async function handle(req: Request, env: Env): Promise<Response> {
         if (m === "GET" && p === "/api/content") return await publicContent(env);
         if (m === "GET" && p === "/api/delivery") return await deliveryOptions(env, url.searchParams.get("region") ?? "");
         if (m === "POST" && p === "/api/orders") return await createOrder(env, req);
+        if (m === "POST" && p === "/api/orders/track") return await trackOrder(env, req);
         if (m === "GET" && p === "/api/health") return json({ ok: true, products: (await eligibleProducts(env)).length });
         return json({ error: "Not found" }, 404);
       }

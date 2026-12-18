@@ -10,6 +10,7 @@ import { Component as Contact } from "./pages/Contact";
 import { PrivacyPage, TermsPage } from "./pages/Policy";
 import { Component as Cart } from "./pages/Cart";
 import { Component as Checkout } from "./pages/Checkout";
+import { Component as TrackOrder } from "./pages/TrackOrder";
 import { Component as OrderReceived } from "./pages/OrderReceived";
 import { Component as NotFound } from "./pages/NotFound";
 
@@ -29,6 +30,7 @@ export const routes: RouteRecord[] = [
       { path: "cart", Component: Cart },
       { path: "checkout", Component: Checkout },
       { path: "order-received", Component: OrderReceived },
+      { path: "track-order", Component: TrackOrder },
       { path: "faqs", Component: FAQs },
       { path: "contact", Component: Contact },
       { path: "privacy", Component: PrivacyPage },
