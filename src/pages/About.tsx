@@ -22,20 +22,10 @@ export function Component() {
         <section key={h} className="bg-white"><div className="container-x section grid lg:grid-cols-12"><h2 className="lg:col-span-4">{h}</h2><p className="lead lg:col-span-7 lg:col-start-6">{t}</p></div></section>
       ))}
 
-      <section aria-labelledby="phil-h" className="relative overflow-hidden bg-pale-green">
-        <div className="container-x section grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
-          <div className="relative lg:col-span-5">
-            <picture>
-              <source srcSet="/images/hero/water-tall.avif" type="image/avif" />
-              <img src="/images/hero/water-tall.webp" alt="" width={900} height={1125} loading="lazy" className="aspect-[4/5] w-full rounded-[4px] object-cover object-[50%_60%]" />
-            </picture>
-            <div aria-hidden="true" className="absolute -bottom-5 -right-5 -z-10 hidden size-40 rounded-full bg-mint/60 lg:block" />
-          </div>
-          <div className="lg:col-span-7">
-            <h2 id="phil-h" className="!text-[clamp(1.5rem,2.4vw,2rem)] !font-medium !text-forest">{a.philosophy.title}</h2>
-            {a.philosophy.draft && <div className="mt-3"><Badge>Draft, pending approval</Badge></div>}
-            <p className="mt-6 font-display text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.25] tracking-[-0.025em] text-emerald">{a.philosophy.body}</p>
-          </div>
+      <section aria-labelledby="phil-h" className="bg-pale-green">
+        <div className="container-x section grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-4"><h2 id="phil-h">{a.philosophy.title}</h2>{a.philosophy.draft && <div className="mt-4"><Badge>Draft, pending approval</Badge></div>}</div>
+          <p className="lead max-w-2xl text-charcoal/90 lg:col-span-7 lg:col-start-6">{a.philosophy.body}</p>
         </div>
       </section>
 
