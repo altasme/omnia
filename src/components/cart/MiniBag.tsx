@@ -41,7 +41,6 @@ export function MiniBag() {
               </ul>
               <div className="border-t border-silver bg-off-white px-5 py-5">
                 <div className="flex items-baseline justify-between"><span className="font-medium">Estimated total</span><span className="price text-3xl">{formatPHP(subtotalCentavos)}</span></div>
-                <p className="mt-2 text-sm text-charcoal/85">Delivery and the final amount are confirmed by Omnia. No payment is taken on this site.</p>
                 <Button to="/checkout" className="mt-4 w-full" onClick={() => setBagOpen(false)}>Checkout</Button>
                 <Link to="/cart" onClick={() => setBagOpen(false)} className="mt-1 flex min-h-11 items-center justify-center text-sm font-medium text-forest underline underline-offset-4">View full bag</Link>
               </div>

@@ -42,7 +42,6 @@ export function Component() {
               <aside className="h-fit rounded-brand border border-emerald p-6 lg:col-span-4">
                 <h2 className="text-3xl">Summary</h2>
                 <dl className="mt-6 flex items-baseline justify-between"><dt className="font-medium">Estimated total</dt><dd className="price text-3xl">{formatPHP(subtotalCentavos)}</dd></dl>
-                <p className="mt-3 text-sm text-charcoal/85">Delivery and the final amount are confirmed by Omnia after you send your order request. No payment is taken on this site.</p>
                 <Button to="/checkout" className="mt-6 w-full">Checkout</Button>
               </aside>
             </div>

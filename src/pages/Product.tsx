@@ -61,7 +61,6 @@ export function Component() {
             )}
             <InquiryButton product={p} variant={isPurchasable(p) ? "outline" : "primary"} />
             <PurchaseSlot product={p} />
-            <p className="text-sm text-charcoal/80">No payment is taken on this site. Omnia confirms availability, the final amount and delivery after you send your request.</p>
           </div>
         </div>
       </section>
