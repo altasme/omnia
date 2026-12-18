@@ -42,7 +42,13 @@ export const NAV = [
 
 export const FOOTER = {
   blurb: ORG.tagline,
-  explore: NAV,
+  columns: [
+    { title: "Shop", links: [{ label: "All products", to: "/products" }, { label: "Your cart", to: "/cart" }, { label: "Checkout", to: "/checkout" }, { label: "Track your order", to: "/track-order" }] },
+    { title: "Help", links: [{ label: "About us", to: "/about" }, { label: "FAQs", to: "/faqs" }, { label: "Contact us", to: "/contact" }] },
+  ],
+  contactTitle: "Get in touch",
+  contactNote: "Questions about an order? Message us and quote your order number.",
+  backToTop: "Back to top",
   policies: [
     { label: "Privacy Policy", to: "/privacy" },
     { label: "Terms of Use", to: "/terms" },
