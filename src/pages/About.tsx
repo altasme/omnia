@@ -23,7 +23,7 @@ export function Component() {
       </section>
       <section aria-labelledby="values-h" className="bg-white">
         <div className="container-x section">
-          <h2 id="values-h" className="mb-12 max-w-2xl">Four values we hold to.</h2>
+          <h2 id="values-h" className="mb-12 max-w-2xl">{a.valuesTitle}</h2>
           <Ledger grid items={a.values} />
         </div>
       </section>

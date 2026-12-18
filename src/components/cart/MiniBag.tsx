@@ -16,12 +16,12 @@ export function MiniBag() {
         <Dialog.Overlay className="overlay fixed inset-0 z-50 bg-charcoal/50" />
         <Dialog.Content aria-describedby={undefined} className="drawer fixed inset-y-0 right-0 z-50 flex w-full max-w-[26rem] flex-col bg-white shadow-[-12px_0_32px_-12px_rgba(32,43,41,0.35)]">
           <div className="flex items-center justify-between border-b border-silver px-5 py-4">
-            <Dialog.Title className="font-display text-2xl text-emerald">Your bag{count ? ` (${count})` : ""}</Dialog.Title>
-            <Dialog.Close className="grid size-11 place-items-center text-emerald" aria-label="Close bag"><X size={22} /></Dialog.Close>
+            <Dialog.Title className="font-display text-2xl text-emerald">Your cart{count ? ` (${count})` : ""}</Dialog.Title>
+            <Dialog.Close className="grid size-11 place-items-center text-emerald" aria-label="Close cart"><X size={22} /></Dialog.Close>
           </div>
           {lines.length === 0 ? (
             <div className="flex flex-1 flex-col items-start justify-center gap-5 px-6">
-              <p className="font-display text-3xl text-emerald">Your bag is empty.</p>
+              <p className="font-display text-3xl text-emerald">Your cart is empty.</p>
               <Button to="/products" onClick={() => setBagOpen(false)}>Shop the collection</Button>
             </div>
           ) : (

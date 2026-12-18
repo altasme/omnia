@@ -67,11 +67,11 @@ export function Component() {
   return (
     <>
       <Seo title="Checkout" description="Place your order with Omnia." path="/checkout" noindex />
-      <PageHeader title="Place your order." trail={[{ label: "Bag", to: "/cart" }, { label: "Checkout" }]} />
+      <PageHeader title="Place your order." trail={[{ label: "Cart", to: "/cart" }, { label: "Checkout" }]} />
       <section className="bg-white">
         <div className="container-x py-10 md:py-14">
           {!ready ? <p className="py-10" aria-live="polite">Loading...</p> : lines.length === 0 ? (
-            <EmptyState title="Your bag is empty."><Button to="/products">Shop the collection</Button></EmptyState>
+            <EmptyState title="Your cart is empty."><Button to="/products">Shop the collection</Button></EmptyState>
           ) : (
             <form onSubmit={submit} className="grid gap-12 lg:grid-cols-12" noValidate={false}>
               <div className="space-y-12 lg:col-span-7">

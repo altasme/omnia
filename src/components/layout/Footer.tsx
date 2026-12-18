@@ -16,7 +16,7 @@ export function Footer() {
         <nav aria-label="Shop and company" className="grid grid-cols-2 gap-8 md:col-span-4 md:col-start-7">
           <div>
             <h2 className="font-sans text-sm font-semibold text-mint">Shop</h2>
-            <ul className="mt-4 space-y-2"><li><Link to="/products" className={col}>All products</Link></li><li><Link to="/cart" className={col}>Your bag</Link></li><li><Link to="/checkout" className={col}>Checkout</Link></li></ul>
+            <ul className="mt-4 space-y-2"><li><Link to="/products" className={col}>All products</Link></li><li><Link to="/cart" className={col}>Your cart</Link></li><li><Link to="/checkout" className={col}>Checkout</Link></li></ul>
           </div>
           <div>
             <h2 className="font-sans text-sm font-semibold text-mint">Omnia</h2>

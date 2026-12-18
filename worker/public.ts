@@ -45,13 +45,13 @@ export async function createOrder(env: Env, req: Request) {
 
   // Price everything from the database. Nothing the browser sends about price is trusted.
   const reqItems = Array.isArray(b.items) ? b.items.slice(0, 30) : [];
-  if (!reqItems.length) bad("Your bag is empty.", 422);
+  if (!reqItems.length) bad("Your cart is empty.", 422);
   const catalog = await eligibleProducts(env);
   const byId = new Map(catalog.map((p) => [p.id, p]));
   const items: { id: string; name: string; qty: number; unitCentavos: number }[] = [];
   for (const it of reqItems) {
     const p = byId.get(String(it?.id)); const qty = Number(it?.qty);
-    if (!p || !isPurchasable(p)) bad("An item in your bag is no longer available. Please review your bag.", 409);
+    if (!p || !isPurchasable(p)) bad("An item in your cart is no longer available. Please review your cart.", 409);
     if (!Number.isInteger(qty) || qty < 1 || qty > 99) bad("Invalid quantity.", 422);
     if (items.some((i) => i.id === p!.id)) continue;
     items.push({ id: p!.id, name: p!.name, qty, unitCentavos: p!.priceCentavos as number });

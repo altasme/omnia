@@ -4,7 +4,7 @@
 This is a draft awaiting approval by Omnia Bio Wellness. It is not final legal text.
 
 ## What this website collects
-This website has no customer accounts and takes no payments. Your bag is stored in your own browser as product codes and quantities.
+This website has no customer accounts and takes no payments. Your cart is stored in your own browser as product codes and quantities.
 
 When you place an order we collect the details you enter: your name, mobile number, optional email address, delivery address, optional notes, and the items you ordered with their prices and the delivery fee. We use them to process your order, contact you about it (including to confirm the total and arrange payment), and deliver it. We do not ask for medical information. Please do not put medical details in your notes.
 

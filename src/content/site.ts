@@ -50,10 +50,10 @@ export const HOME = {
     secondary: { label: "Track your order", to: "/track-order" },
   },
   intro: {
-    title: "A Fresh Take on Wellness.",
+    title: "Discover Products That Inspire Your Routine.",
     columns: [
-      "Omnia Bio Wellness is a beauty and wellness brand with an eye for detail. We care about how a product looks, how it feels in your routine, and how honestly it is described.",
-      "Browse the collection, find what suits your ritual, and order straight from this site.",
+      "Explore the Omnia Bio Wellness collection, thoughtfully curated for those who value beauty, wellness, and quality in every detail. From product selection to presentation, every detail is considered to bring a fresh perspective to your everyday routine.",
+      "Find the products that interest you, explore the collection, and place your order directly through our website.",
     ],
     cta: { label: "Learn more", to: "/about" },
   },
@@ -80,15 +80,16 @@ export const ABOUT = {
   mission: null as string | null,
   vision: null as string | null,
   philosophy: {
-    draft: true,
-    title: "Our philosophy",
-    body: "We believe feeling good starts with small, enjoyable rituals. We would rather offer a few products we love, described honestly, than a crowded shelf.",
+    draft: false,
+    title: "Our Philosophy",
+    body: "We believe every product should have a purpose in your routine. That's why we focus on thoughtfully selected products that bring together quality, innovation, and a considered approach to beauty and wellness. Our goal is to make discovering products you love a more personal and enjoyable experience.",
   },
+  valuesTitle: "Four Values That Define Our Beauty Philosophy.",
   values: [
-    { title: "Quality", body: "Careful attention to detail in how we choose, describe, and present." },
-    { title: "Transparency", body: "Clear descriptions and plain words, always." },
-    { title: "Innovation", body: "A curious, fresh outlook on what beauty and wellness can become." },
-    { title: "Customer Commitment", body: "Warm, clear, and unhurried answers to your questions." },
+    { title: "Beauty in Every Detail", body: "We believe beauty is found in the details. From thoughtful product selection to quality presentation, every element contributes to a more refined beauty experience." },
+    { title: "The Art of Self-Care", body: "We celebrate the little rituals that make time for yourself meaningful, turning everyday routines into moments of personal care and confidence." },
+    { title: "Inspired by Innovation", body: "Beauty is always evolving. We embrace fresh ideas, emerging trends, and new possibilities that shape the future of beauty and wellness." },
+    { title: "Beauty That Feels Personal", body: "Every beauty journey is different. We believe in helping people discover products that complement their preferences, routines, and individual sense of beauty." },
   ] satisfies Value[],
   cta: { title: "We would like to hear from you.", cta: { label: "Contact us", to: "/contact" } },
 };

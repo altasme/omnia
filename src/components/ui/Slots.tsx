@@ -1,5 +1,5 @@
 // Upgrade slots (spec section 8). Commerce is ON by decision of the project lead (see HANDOVER section 9).
-import { Check, ShoppingBag } from "lucide-react";
+import { Check, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 import { FEATURES } from "../../config/features";
 import type { Product } from "../../data/types";
@@ -13,9 +13,9 @@ export function BagSlot() {
   const { count, setBagOpen } = useCart();
   if (!FEATURES.commerce) return null;
   return (
-    <button type="button" onClick={() => setBagOpen(true)} aria-label={count ? `Open bag, ${count} item${count === 1 ? "" : "s"}` : "Open bag, empty"} className="relative inline-flex min-h-12 items-center gap-2 px-2 font-medium text-emerald">
-      <ShoppingBag size={22} strokeWidth={1.6} />
-      <span className="hidden lg:inline">Bag</span>
+    <button type="button" onClick={() => setBagOpen(true)} aria-label={count ? `Open cart, ${count} item${count === 1 ? "" : "s"}` : "Open cart, empty"} className="relative inline-flex min-h-12 items-center gap-2 px-2 font-medium text-emerald">
+      <ShoppingCart size={22} strokeWidth={1.6} />
+      <span className="hidden lg:inline">Cart</span>
       {count > 0 && <span className="grid min-w-5 place-items-center rounded-full bg-emerald px-1 text-[0.6875rem] font-semibold leading-5 text-white lg:static absolute right-0 top-1.5">{count}</span>}
     </button>
   );
@@ -26,7 +26,7 @@ export function AddToBag({ product, qty = 1, full, variant = "primary" }: { prod
   const [done, setDone] = useState(false);
   return (
     <Button variant={variant} className={full ? "w-full" : ""} onClick={() => { add(product, qty); setDone(true); setTimeout(() => setDone(false), 1600); }} aria-live="polite">
-      {done ? <><Check size={18} /> Added</> : <><ShoppingBag size={18} /> Add to bag</>}
+      {done ? <><Check size={18} /> Added</> : <><ShoppingCart size={18} /> Add to cart</>}
     </Button>
   );
 }

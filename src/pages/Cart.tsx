@@ -13,12 +13,12 @@ export function Component() {
   const { lines, subtotalCentavos, setQty, remove, ready } = useCart();
   return (
     <>
-      <Seo title="Your bag" description="Review the items in your bag." path="/cart" noindex />
-      <PageHeader title="Your bag." trail={[{ label: "Bag" }]} />
+      <Seo title="Your cart" description="Review the items in your cart." path="/cart" noindex />
+      <PageHeader title="Your cart." trail={[{ label: "Cart" }]} />
       <section className="bg-white">
         <div className="container-x py-10 md:py-14">
-          {!ready ? <p className="py-10 text-charcoal/80" aria-live="polite">Loading your bag...</p> : lines.length === 0 ? (
-            <EmptyState title="Your bag is empty."><Button to="/products">Shop the collection</Button></EmptyState>
+          {!ready ? <p className="py-10 text-charcoal/80" aria-live="polite">Loading your cart...</p> : lines.length === 0 ? (
+            <EmptyState title="Your cart is empty."><Button to="/products">Shop the collection</Button></EmptyState>
           ) : (
             <div className="grid gap-12 lg:grid-cols-12">
               <ul className="divide-y divide-silver border-y border-silver lg:col-span-8">

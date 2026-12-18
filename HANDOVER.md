@@ -5,7 +5,7 @@ Date: 2026-12-17 · Spec version: v1 · Preview URL: https://omnia-bio-wellness.
 - Routes (prerendered): `/`, `/about`, `/products`, `/products/:slug` (products added in the admin after a build load live), `/cart`, `/checkout`, `/order-received` (these three noindex), `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
 - **Order form** at `/checkout`: customer details, Philippine address by region, delivery option and fee by region, consent. Orders are stored in D1 and appear in the admin. No online payment.
 - **Admin at `/admin`:** Orders (Processing, Shipped out with a required tracking number, Completed), Products and prices, Delivery providers with fees per region, Website text and photos, Account. See `docs/BACKEND.md`.
-- A product can be added to the bag only if it is eligible, `inquiryApproved`, and has a price. A product without a price shows the inquiry button only.
+- A product can be added to the cart only if it is eligible, `inquiryApproved`, and has a price. A product without a price shows the inquiry button only.
 - Published products: **none in production**. The collection shows PH-03 "Our collection is being prepared." until products are added in the admin (G3 open). The preview has 3 sample products and one sample delivery provider ("delete before launch").
 - Remaining placeholders: PH-03, PH-04 (will show per product without image), PH-05 (policy draft banners). PH-01 is closed (client logo in use). PH-06 samples exist only in preview builds.
 - Hidden until supplied: story, mission, vision (C1); educational cards (C4); sourcing (C5); legal name, address, social (C6); every contact channel (G2).
@@ -46,10 +46,10 @@ npm run deploy         # build, check:launch, wrangler deploy
 |---|---|---|
 | `FEATURES.catalogSource` | static | database (VISTA) |
 | `FEATURES.cms`, `news` | off | VISTA |
-| `FEATURES.commerce` | **on** (bag, order by message) | server orders and payments (separate quote) |
+| `FEATURES.commerce` | **on** (cart, order form) | server orders and payments (separate quote) |
 | `FEATURES.accounts` | off | separate quote |
 | `AccountSlot` | renders nothing | accounts |
-| `BagSlot`, `CardActionSlot`, `PurchaseSlot` | live: bag icon, Add to bag | same slots, backed by an order API |
+| `BagSlot`, `CardActionSlot`, `PurchaseSlot` | live: cart icon, Add to cart | same slots, backed by an order API |
 | Checkout send step (`src/pages/Checkout.tsx`) | opens a channel with a prefilled message | POST to `/api/orders` |
 | `wrangler.jsonc` | assets only | commented Worker, D1, R2 block |
 See `docs/BACKEND.md`.
@@ -75,9 +75,9 @@ Cloudflare account and Workers project: to be created by ALTAVENTURES. No creden
 - **Admin first sign in:** the account `admin` was created with a temporary password and must change it at first sign in. The change is forced. Until it is changed, anyone who knows the temporary password can sign in, so change it straight away.
 - **Contact channels (G2)** can now be filled in from the admin (Website, Contact channels). `npm run check:launch` reads the source file, so it will still report G2 until the values are also saved in `src/content/site.ts`, or the check is changed to read the live data.
 - **Product pages for products added after a build** are rendered in the browser from the API, so they are not prerendered and are not seen by search engines until the next build. The production sitemap is generated live by the Worker.
-- **Ecommerce (decision by project lead, 2026-12-17):** the spec forbids cart and checkout in CORE and quotes Commerce separately. The lead chose to add a front end bag and checkout anyway. It is order by message: the bag lives in the browser (ids and quantities only), only eligible and priced products can be added, and checkout hands an order summary to Messenger, WhatsApp, or email. There is NO payment, server, order record, or stored personal data. Confirm with the client that this matches what was sold, and note that VISTA (+1,800) still excludes real ordering and payments.
+- **Ecommerce (decision by project lead, 2026-12-17):** the spec forbids cart and checkout in CORE and quotes Commerce separately. The lead chose to add a front end bag and checkout anyway. It is order by message: the cart lives in the browser (ids and quantities only), only eligible and priced products can be added, and checkout hands an order summary to Messenger, WhatsApp, or email. There is NO payment, server, order record, or stored personal data. Confirm with the client that this matches what was sold, and note that VISTA (+1,800) still excludes real ordering and payments.
 - **Contact form:** the signed source scope has one. CORE has buttons instead (Appendix C-2). Confirm with the client.
-- **Privacy and Terms** drafts were updated for the bag and order-by-message. Needs approval (C7).
+- **Privacy and Terms** drafts were updated for the cart and order-by-message. Needs approval (C7).
 - **Workers vs Pages:** see section 2.
 - **Redesign (2026-12-17, Impeccable pass):** the visual system was rebuilt to read as a professional storefront and to remove template patterns. Decisions that differ from the spec, for the client to confirm: headings use Funnel Display instead of Cormorant Garamond; the header carries a search field and a bag, and the "CONTACT US" header button became a Contact link in the nav (Contact is still in the footer and as a call to action band); Products is labeled "Shop" in navigation; there is no ornamental eyebrow text or numbered section.
 - **Hero:** the client reference image is NOT used on the site (removed from `public/`). The hero is an original WebGL2 glass molecule over water (`src/components/hero/glassShader.ts`, no libraries). It pauses when off screen or hidden, lowers resolution on slow frames, and falls back to a still on reduced motion or without WebGL. The stills are rendered from the same shader, see `docs/hero-provenance.md`. It is original work inspired by the reference, not a copy.

@@ -110,7 +110,7 @@ export function ProductForm({ preview }: { preview: boolean }) {
           <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-emerald" checked={p.featured} onChange={(e) => set("featured", e.target.checked)} /> Feature on the home page</label>
           {preview && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-emerald" checked={p.isSample} onChange={(e) => set("isSample", e.target.checked)} /> Sample product (preview only)</label>}
         </div>
-        {!canOrder && p.inquiryApproved && <Notice>Add a price greater than zero so customers can add this product to their bag.</Notice>}
+        {!canOrder && p.inquiryApproved && <Notice>Add a price greater than zero so customers can add this product to their cart.</Notice>}
       </section>
 
       <section className={`${card} space-y-4`}>
