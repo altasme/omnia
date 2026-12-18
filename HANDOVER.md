@@ -4,7 +4,7 @@ Date: 2026-12-17 · Spec version: v1 · Preview URL: https://omnia-bio-wellness.
 ## 1. Delivered
 - Routes (prerendered): `/`, `/about`, `/products`, `/products/:slug` (products added in the admin after a build load live), `/cart`, `/checkout`, `/order-received` (these three noindex), `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
 - **Order form** at `/checkout`: customer details, Philippine address by region, delivery option and fee by region, consent. Orders are stored in D1 and appear in the admin. No online payment.
-- **Admin at `/admin`:** Orders (Processing, Shipped out with a required tracking number, Completed), Products and prices, Delivery providers with fees per region, Website text and photos, Account. See `docs/BACKEND.md`.
+- **Admin at `/admin`:** Orders (Processing, Shipped out with a required tracking number, Completed), Products and prices, Delivery providers with fees per region, Website text and photos, FAQs, Account. See `docs/BACKEND.md`.
 - A product can be added to the cart only if it is eligible, `inquiryApproved`, and has a price. A product without a price shows the inquiry button only.
 - Published products: **none in production**. The collection shows PH-03 "Our collection is being prepared." until products are added in the admin (G3 open). The preview has 3 sample products and one sample delivery provider ("delete before launch").
 - Remaining placeholders: PH-03, PH-04 (will show per product without image), PH-05 (policy draft banners). PH-01 is closed (client logo in use). PH-06 samples exist only in preview builds.
@@ -35,7 +35,7 @@ npm run deploy         # build, check:launch, wrangler deploy
 - Never deploy the preview build to the production domain.
 
 ## 3. Editing content
-- Day to day, use `/admin`: Website (text, photos, contact channels), Products, Delivery, Orders. Defaults live in `src/content/site.ts`; an edit in the admin overrides the default and "Restore original" removes the override.
+- Day to day, use `/admin`: Website (text, photos, contact channels), FAQs, Products, Delivery, Orders. Defaults live in `src/content/site.ts`; an edit in the admin overrides the default and "Restore original" removes the override.
 - Policies: `src/content/policies/*.md`.
 - Products: `src/content/catalog.ts` (template in the file comments), photos in `public/images/products/<slug>/`.
 - A product shows only if published, approved, non_drug or otc, not restricted, evidence filled, not a sample. Otherwise it is removed at build time.
@@ -99,3 +99,4 @@ Cloudflare account and Workers project: to be created by ALTAVENTURES. No creden
 - **Contact page inquiry form:** first name (required), contact number (required), email (optional) and a consent tick. Stored in the D1 `inquiries` table (migration `0002_inquiries.sql`) and listed in `/admin/inquiries` where staff mark them Contacted. Throttled to 5 per hour per connection, with a honeypot. Instagram (`https://www.instagram.com/omniabiowellness`) is a contact channel on the Contact page and footer; it is not used for the floating chat button or order messages. `npm run check:launch` now counts it as a contact channel, so G2 passes, but no Messenger, WhatsApp, phone or email has been supplied yet.
 - **About page** redesigned (hero actions, philosophy with imagery, values as a four card grid).
 - **Copy** was rewritten in a beauty and wellness voice; FAQs are about ordering, delivery and support.
+- **FAQ management:** `/admin/faqs` lets staff add, edit, reorder and remove questions. The list is stored as one JSON value in the D1 `content` table under key `data:faqs` and applied by the site at load. Until it is first saved the built-in answers in `src/content/site.ts` show; "Restore original" deletes the saved list. An empty list hides the home page FAQ section and shows a short message on `/faqs`. FAQs are no longer editable in the Website text editor.

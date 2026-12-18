@@ -1,4 +1,5 @@
 import { applyTextOverrides } from "../lib/contentPaths";
+import { FAQS } from "../content/site";
 
 // Website content edited in /admin. Applied in the browser after hydration so prerendered HTML and the first client
 // render always match. Returns true when anything was overridden so the layout can re-render once.
@@ -12,6 +13,9 @@ export function loadContent(): Promise<boolean> {
     if (!d) return false;
     applyTextOverrides(d.text ?? {});
     images = d.images ?? {};
-    return Object.keys(d.text ?? {}).length + Object.keys(images).length > 0;
+    // FAQs managed in /admin replace the built-in answers. An empty list means "show none".
+    const managed = Array.isArray(d.faqs);
+    if (managed) FAQS.splice(0, FAQS.length, ...(d.faqs.length ? [{ title: "Frequently asked questions", items: d.faqs }] : []));
+    return managed || Object.keys(d.text ?? {}).length + Object.keys(images).length > 0;
   }).catch(() => false));
 }

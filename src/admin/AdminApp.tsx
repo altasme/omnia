@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-ro
 import { Helmet } from "react-helmet-async";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight, Check, ClipboardList, Inbox, ExternalLink, Eye, EyeOff, LayoutDashboard, ListChecks, LogOut, Menu, Package, PackageCheck, PanelsTopLeft, ShieldCheck, Truck, UserCog, X, Circle, Clock } from "lucide-react";
+import { ArrowUpRight, Check, CircleHelp, ClipboardList, Inbox, ExternalLink, Eye, EyeOff, LayoutDashboard, ListChecks, LogOut, Menu, Package, PackageCheck, PanelsTopLeft, ShieldCheck, Truck, UserCog, X, Circle, Clock } from "lucide-react";
 import { adm, fmtDate, STAGES, stageLabel, type Order, type Provider } from "./adminApi";
 import { Avatar, btnGhost, btnOutline, btnPrimary, Card, Empty, errText, Field, Loading, Notice, PageHeader, StageBadge, useData } from "./ui";
 import { formatPHP } from "../lib/money";
@@ -12,6 +12,7 @@ import ProductsAdmin, { ProductForm } from "./ProductsAdmin";
 import DeliveryAdmin from "./DeliveryAdmin";
 import WebsiteAdmin from "./WebsiteAdmin";
 import InquiriesAdmin from "./InquiriesAdmin";
+import FaqsAdmin from "./FaqsAdmin";
 
 type Me = { admin: { username: string; role: string; mustChange: boolean }; preview: boolean };
 type Stats = { orders: Record<string, number>; products: { total: number; live: number }; inquiries: { new: number } };
@@ -154,10 +155,10 @@ function ForcedPassword({ onDone }: { onDone: () => void }) {
 const NAV_GROUPS = [
   { label: "Overview", items: [{ to: "/admin", label: "Dashboard", Icon: LayoutDashboard, end: true }] },
   { label: "Sales", items: [{ to: "/admin/orders", label: "Orders", Icon: ClipboardList, badge: "orders" }, { to: "/admin/inquiries", label: "Inquiries", Icon: Inbox, badge: "inquiries" }, { to: "/admin/products", label: "Products", Icon: Package }, { to: "/admin/delivery", label: "Delivery", Icon: Truck }] },
-  { label: "Storefront", items: [{ to: "/admin/website", label: "Website", Icon: PanelsTopLeft }] },
+  { label: "Storefront", items: [{ to: "/admin/website", label: "Website", Icon: PanelsTopLeft }, { to: "/admin/faqs", label: "FAQs", Icon: CircleHelp }] },
   { label: "Settings", items: [{ to: "/admin/account", label: "Account", Icon: UserCog }] },
 ];
-const CRUMB: Record<string, string> = { orders: "Orders", inquiries: "Inquiries", products: "Products", delivery: "Delivery", website: "Website", account: "Account" };
+const CRUMB: Record<string, string> = { orders: "Orders", inquiries: "Inquiries", products: "Products", delivery: "Delivery", website: "Website", faqs: "FAQs", account: "Account" };
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const stats = useContext(Counts);
@@ -257,6 +258,7 @@ function Shell({ me, onOut }: { me: Me; onOut: () => void }) {
               <Route path="products/:id" element={<ProductForm preview={me.preview} />} />
               <Route path="delivery" element={<DeliveryAdmin />} />
               <Route path="website" element={<WebsiteAdmin />} />
+              <Route path="faqs" element={<FaqsAdmin />} />
               <Route path="account" element={<Account me={me} />} />
               <Route path="*" element={<Notice kind="warn">That admin page does not exist. <Link to="/admin" className="font-semibold underline">Go to the dashboard</Link>.</Notice>} />
             </Routes>

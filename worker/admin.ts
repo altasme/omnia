@@ -4,6 +4,8 @@ import { isEditablePath } from "../src/lib/contentPaths";
 import { changePassword, clearCookie, currentAdmin, login, type Admin } from "./auth";
 import { allProducts, liveStatus, parseProduct, rowToProduct } from "./products";
 import { bad, json, nowIso, readJson } from "./util";
+import { FAQ_KEY } from "./public";
+import { FAQS } from "../src/content/site";
 
 const SLOTS = ["hero.photo", "hero.photoMobile", "cta.background", "header.art", "brand.logo"];
 const FLOW = ["processing", "shipped", "completed"] as const;
@@ -42,6 +44,7 @@ export async function adminRoute(env: Env, req: Request, url: URL): Promise<Resp
     case "inquiries": return inquiries(env, req, url, seg, admin);
     case "products": return products(env, req, seg);
     case "delivery": return delivery(env, req, seg);
+    case "faqs": return faqs(env, req);
     case "content": return content(env, req, seg);
     case "media": return media(env, req, seg);
   }
@@ -211,12 +214,36 @@ async function delivery(env: Env, req: Request, seg: string[]) {
   return json({ error: "Method not allowed" }, 405);
 }
 
+// ---------- FAQs ----------
+// The whole list is stored as one value. Until the admin saves, the built-in answers are shown and listed here.
+async function faqs(env: Env, req: Request) {
+  if (req.method === "GET") {
+    const row = await env.DB.prepare("SELECT value FROM content WHERE key = ?").bind(FAQ_KEY).first<{ value: string }>();
+    if (row) return json({ faqs: JSON.parse(row.value), custom: true });
+    return json({ faqs: FAQS.flatMap((g) => g.items.map((i) => ({ q: i.q, a: i.a }))), custom: false });
+  }
+  if (req.method === "PUT") {
+    const list = (await readJson(req, 200_000)).faqs;
+    if (!Array.isArray(list) || list.length > 100) bad("Invalid list.", 422);
+    const clean = list.map((x: any) => ({ q: String(x?.q ?? "").replace(/\s+/g, " ").trim(), a: String(x?.a ?? "").trim() }));
+    for (const f of clean) {
+      if (!f.q || !f.a) bad("Every FAQ needs both a question and an answer.", 422);
+      if (f.q.length > 250) bad("A question is too long (250 characters at most).", 422);
+      if (f.a.length > 3000) bad("An answer is too long (3000 characters at most).", 422);
+    }
+    await env.DB.prepare("INSERT INTO content (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at").bind(FAQ_KEY, JSON.stringify(clean), nowIso()).run();
+    return json({ faqs: clean, custom: true });
+  }
+  if (req.method === "DELETE") { await env.DB.prepare("DELETE FROM content WHERE key = ?").bind(FAQ_KEY).run(); return json({ ok: true }); }
+  return json({ error: "Method not allowed" }, 405);
+}
+
 // ---------- website content ----------
 async function content(env: Env, req: Request, seg: string[]) {
   if (req.method === "GET") {
     const { results } = await env.DB.prepare("SELECT key, value FROM content").all<{ key: string; value: string }>();
     const text: Record<string, string> = {}, images: Record<string, string> = {};
-    for (const r of results) r.key.startsWith("img:") ? (images[r.key.slice(4)] = r.value) : (text[r.key] = r.value);
+    for (const r of results) { if (r.key.startsWith("data:")) continue; r.key.startsWith("img:") ? (images[r.key.slice(4)] = r.value) : (text[r.key] = r.value); }
     return json({ text, images, slots: SLOTS });
   }
   if (req.method !== "PUT") return json({ error: "Method not allowed" }, 405);

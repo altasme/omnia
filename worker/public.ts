@@ -6,11 +6,18 @@ import { eligibleProducts } from "./products";
 
 export async function publicCatalog(env: Env) { return json({ products: await eligibleProducts(env) }, 200, { "Cache-Control": "no-cache" }); }
 
+export const FAQ_KEY = "data:faqs";
+
 export async function publicContent(env: Env) {
   const { results } = await env.DB.prepare("SELECT key, value FROM content").all<{ key: string; value: string }>();
   const text: Record<string, string> = {}, images: Record<string, string> = {};
-  for (const r of results) r.key.startsWith("img:") ? (images[r.key.slice(4)] = r.value) : (text[r.key] = r.value);
-  return json({ text, images }, 200, { "Cache-Control": "no-cache" });
+  let faqs: unknown = null; // null = use the built-in answers
+  for (const r of results) {
+    if (r.key === FAQ_KEY) { try { faqs = JSON.parse(r.value); } catch { /* ignore a bad value */ } }
+    else if (r.key.startsWith("img:")) images[r.key.slice(4)] = r.value;
+    else text[r.key] = r.value;
+  }
+  return json({ text, images, faqs }, 200, { "Cache-Control": "no-cache" });
 }
 
 export async function deliveryOptions(env: Env, region: string) {

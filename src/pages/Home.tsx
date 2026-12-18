@@ -81,7 +81,7 @@ export function Component() {
       )}
 
       {/* FAQ */}
-      <section aria-labelledby="faq-h" className="border-t border-silver bg-white">
+      {faqs.length > 0 && <section aria-labelledby="faq-h" className="border-t border-silver bg-white">
         <div className="container-x section grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2 id="faq-h">{h.faq.title}</h2>
@@ -89,7 +89,7 @@ export function Component() {
           </div>
           <div className="lg:col-span-7 lg:col-start-6"><FAQAccordion items={faqs} idPrefix="home-faq" /></div>
         </div>
-      </section>
+      </section>}
 
       <CTASection {...h.cta} />
     </>
