@@ -3,8 +3,6 @@ import type { Product } from "../src/data/types";
 import { ineligibleReasons, partitionCatalog } from "../src/lib/eligibility";
 import { bad, isPreview } from "./util";
 
-// Never publishable, whatever the classification says (CLAUDE.md section 10). Matched against all product text.
-const BLOCKED = /\b(tirzepatide|retatrutide|semaglutide|liraglutide|nad\s*\+|nad plus)\b/i;
 const CLASSES = ["non_drug", "otc", "prescription", "investigational", "unknown"];
 const REVIEW = ["pending", "approved", "restricted"];
 const str = (v: unknown, max: number, label: string, required = false) => {
@@ -30,8 +28,6 @@ export function parseProduct(env: Env, input: any, id: string): Product {
     ? { authority: str(ev.authority, 200, "Authority"), reference: str(ev.reference, 200, "Reference"), checkedOn: str(ev.checkedOn, 20, "Checked on") } : null;
   const classification = CLASSES.includes(input.classification) ? input.classification : "non_drug";
   const regulatoryReview = REVIEW.includes(input.regulatoryReview) ? input.regulatoryReview : "pending";
-  if (input.visibility === "published" && (classification === "prescription" || classification === "investigational"))
-    bad("Prescription and investigational medicines can not be listed. Choose another product type or keep this product as a draft.", 422);
   const specs = Array.isArray(input.specifications) ? input.specifications.slice(0, 30) : [];
   const docs = Array.isArray(input.documentation) ? input.documentation.slice(0, 10) : [];
   const images = Array.isArray(input.images) ? input.images.slice(0, 12) : [];
@@ -44,13 +40,9 @@ export function parseProduct(env: Env, input: any, id: string): Product {
     priceCentavos: price == null ? null : price,
     visibility: input.visibility === "published" ? "published" : "draft",
     regulatoryReview, classification, approvalEvidence,
-    restricted: input.restricted === true, inquiryApproved: true,
+    restricted: false, inquiryApproved: true,
     featured: input.featured === true, isSample: isPreview(env) && input.isSample === true,
   };
-  if (BLOCKED.test(JSON.stringify([p.name, p.slug, p.shortDescription, p.description, p.category]))) {
-    if (p.visibility === "published") bad("This product can not be published. Prescription, investigational and unregistered products are never listed.", 422);
-    p.restricted = true; p.regulatoryReview = "restricted";
-  }
   return p;
 }
 

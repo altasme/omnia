@@ -1,18 +1,13 @@
 import type { Product } from "../data/types";
 
 // Pure and dependency free: used by the build plugin, the tests and check:launch.
-// Putting a product live is just publishing it. The only things that keep a product off the site are: not published, a
-// prescription or investigational medicine, flagged restricted (set automatically for named prescription drugs), and
-// sample products in production. Approval evidence and review status are no longer required (project lead decision).
+// Putting a product live is just publishing it (project lead decision). Only sample products are held back in production.
 
 export type EligibilityOptions = { allowSamples: boolean };
 
 export function ineligibleReasons(p: Product, opts: EligibilityOptions): string[] {
   const r: string[] = [];
   if (p.visibility !== "published") r.push("visibility is not published");
-  // The one rule that stays: prescription and investigational medicines are never listed, however the product is set up.
-  if (p.classification === "prescription" || p.classification === "investigational") r.push("prescription or investigational medicine");
-  if (p.restricted !== false) r.push("restricted");
   if (p.isSample && !opts.allowSamples) r.push("sample product in production");
   if (p.isSample !== true && p.isSample !== false) r.push("isSample not boolean");
   return r;

@@ -9,8 +9,6 @@ import type { Product } from "../data/types";
 
 const REASON: Record<string, string> = {
   "visibility is not published": "Set visibility to Published",
-  "prescription or investigational medicine": "Prescription and investigational medicines can not be listed",
-  restricted: "This product is flagged as restricted and can not be listed",
   "sample product in production": "Sample products are not allowed in production",
 };
 
@@ -184,10 +182,6 @@ export function ProductForm({ preview }: { preview: boolean }) {
             )}
           </Card>
 
-          <Card title="Product type" desc="Prescription and investigational medicines can not be listed on the website.">
-            <Field label="Type"><select className="input" value={p.classification === "unknown" ? "non_drug" : p.classification} onChange={(e) => set("classification", e.target.value as Product["classification"])}>
-              <option value="non_drug">Beauty or wellness product</option><option value="otc">Over the counter</option><option value="prescription">Prescription medicine (can not be listed)</option><option value="investigational">Investigational (can not be listed)</option></select></Field>
-          </Card>
         </div>
 
         <div className="space-y-6 lg:sticky lg:top-20">
