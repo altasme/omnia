@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Check, ClipboardList, Mail, MapPin, Phone, Search, StickyNote, Truck } from "lucide-react";
-import { adm, fmtDate, stageLabel, STAGES, type Order } from "./adminApi";
-import { Avatar, btnOutline, btnPrimary, Card, Empty, errText, Field, Loading, Notice, PageHeader, StageBadge, useData } from "./ui";
+import { Check, ClipboardList, ExternalLink, Mail, MapPin, Phone, ReceiptText, Search, StickyNote, Truck, XCircle } from "lucide-react";
+import { adm, fmtDate, payStatusLabel, StatsCtx, stageLabel, STAGES, type Order, type OrderListItem, type PayStatus } from "./adminApi";
+import { Avatar, Badge, btnDanger, btnOutline, btnPrimary, Card, Empty, errText, Field, Loading, Notice, PageHeader, StageBadge, Toggle, useData } from "./ui";
 import { formatPHP } from "../lib/money";
 import { regionLabel } from "../data/regions";
 
@@ -11,8 +11,8 @@ export default function OrdersAdmin() {
   const status = params.get("status") ?? "", q = params.get("q") ?? "";
   const [text, setText] = useState(q);
   useEffect(() => { const t = setTimeout(() => { const p = new URLSearchParams(params); text ? p.set("q", text) : p.delete("q"); setParams(p, { replace: true }); }, 300); return () => clearTimeout(t); }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { data, error } = useData(() => adm<{ orders: Order[] }>(`/orders?${new URLSearchParams({ ...(status && { status }), ...(q && { q }) })}`), [status, q]);
-  const { data: stats } = useData(() => adm<{ orders: Record<string, number> }>("/stats"));
+  const { data, error } = useData(() => adm<{ orders: OrderListItem[] }>(`/orders?${new URLSearchParams({ ...(status && { status }), ...(q && { q }) })}`), [status, q], `orders:${status}:${q}`);
+  const { stats } = useContext(StatsCtx);
   const total = stats ? Object.values(stats.orders).reduce((a, b) => a + b, 0) : null;
   const tab = (id: string, label: string, n: number | null | undefined) => (
     <button key={id} onClick={() => { const p = new URLSearchParams(params); id ? p.set("status", id) : p.delete("status"); setParams(p, { replace: true }); }}
@@ -22,10 +22,10 @@ export default function OrdersAdmin() {
   );
   return (
     <div>
-      <PageHeader title="Orders" desc="Every order placed on the website. Open one to update its stage." />
+      <PageHeader title="Orders" desc="Every order placed on the website. New orders wait in To confirm until you have checked the payment." />
       <Card pad={false}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-3 border-b border-silver px-3 pt-1 sm:px-4">
-          <div className="-mb-px flex flex-wrap">{tab("", "All", total)}{STAGES.map((s) => tab(s.id, s.label, stats?.orders[s.id] ?? null))}</div>
+          <div className="-mb-px flex flex-wrap">{tab("", "All", total)}{STAGES.map((s) => tab(s.id, s.label, stats?.orders[s.id] ?? null))}{(stats?.orders.cancelled ?? 0) > 0 && tab("cancelled", "Declined", stats?.orders.cancelled)}</div>
           <label className="relative my-2 ml-auto w-full sm:w-72">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal/60" aria-hidden="true" />
             <input className="input !pl-9" type="search" placeholder="Search order, name or tracking" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search orders" />
@@ -37,7 +37,7 @@ export default function OrdersAdmin() {
         ) : (<>
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-sm">
-              <thead><tr><th className="th">Order</th><th className="th">Customer</th><th className="th">Region</th><th className="th">Stage</th><th className="th text-right">Total</th><th className="th">Placed</th></tr></thead>
+              <thead><tr><th className="th">Order</th><th className="th">Customer</th><th className="th">Region</th><th className="th">Stage</th><th className="th">Payment</th><th className="th text-right">Total</th><th className="th">Placed</th></tr></thead>
               <tbody>
                 {data.orders.map((o) => (
                   <tr key={o.id} className="row-link">
@@ -45,6 +45,7 @@ export default function OrdersAdmin() {
                     <td className="td"><span className="flex items-center gap-3"><Avatar name={o.customer.name} />{o.customer.name}</span></td>
                     <td className="td text-charcoal/80">{regionLabel(o.address.region)}</td>
                     <td className="td"><StageBadge stage={o.status} label={stageLabel(o.status)} /></td>
+                    <td className="td"><PayCell p={o.payment} /></td>
                     <td className="td tnum text-right font-semibold">{formatPHP(o.totalCentavos)}</td>
                     <td className="td whitespace-nowrap text-charcoal/75">{fmtDate(o.createdAt)}</td>
                   </tr>
@@ -65,6 +66,11 @@ export default function OrdersAdmin() {
       </Card>
     </div>
   );
+}
+
+const PAY_TONE: Record<PayStatus, "neutral" | "warn" | "soft"> = { unpaid: "neutral", submitted: "warn", confirmed: "soft" };
+function PayCell({ p }: { p: OrderListItem["payment"] }) {
+  return <span className="flex flex-col items-start gap-1"><Badge tone={PAY_TONE[p.status]}>{payStatusLabel(p.status)}</Badge>{p.method && <span className="text-xs text-charcoal/70">{p.method.name}</span>}</span>;
 }
 
 function Stepper({ status }: { status: string }) {
@@ -88,12 +94,14 @@ export function OrderDetail() {
   const { id = "" } = useParams();
   const { data, error, setData } = useData(() => adm<{ order: Order }>(`/orders/${id}`), [id]);
   const o = data?.order;
+  const { reload: reloadStats } = useContext(StatsCtx);
   const [tracking, setTracking] = useState(""), [courier, setCourier] = useState(""), [err, setErr] = useState(""), [ok, setOk] = useState(""), [busy, setBusy] = useState(false);
+  const [withoutPayment, setWithoutPayment] = useState(false), [declining, setDeclining] = useState(false), [reason, setReason] = useState("");
   useEffect(() => { if (o) { setTracking(o.trackingNumber ?? ""); setCourier(o.courier ?? o.providerName ?? ""); } }, [o?.id, o?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function patch(body: Record<string, string>, done: string) {
+  async function patch(body: Record<string, string | boolean>, done: string) {
     setBusy(true); setErr(""); setOk("");
-    try { setData(await adm<{ order: Order }>(`/orders/${id}`, { method: "PATCH", json: body })); setOk(done); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
+    try { setData(await adm<{ order: Order }>(`/orders/${id}`, { method: "PATCH", json: body })); setOk(done); setDeclining(false); reloadStats(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
   }
   if (error) return <Notice kind="error">{error}</Notice>;
   if (!o) return <Loading rows={5} />;
@@ -104,12 +112,28 @@ export function OrderDetail() {
         title={<span className="flex flex-wrap items-center gap-3">{o.number}<StageBadge stage={o.status} label={stageLabel(o.status)} /></span>}
         desc={`Placed ${fmtDate(o.createdAt)}`} />
 
-      <div className="mb-6 rounded-lg border border-silver bg-white px-5 py-5 shadow-[0_1px_2px_rgba(6,78,69,0.05)]"><Stepper status={o.status} /></div>
+      {o.status !== "cancelled" && <div className="mb-6 rounded-lg border border-silver bg-white px-5 py-5 shadow-[0_1px_2px_rgba(6,78,69,0.05)]"><Stepper status={o.status} /></div>}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          <Card title="Update stage" desc={o.status === "processing" ? "Shipping an order needs a tracking number." : o.status === "shipped" ? "Mark it completed once it has been delivered." : "This order is complete."}>
+          <Card title={o.status === "pending" ? "Confirm this order" : "Update stage"} desc={o.status === "pending" ? "Check the payment, then confirm the order to move it to Processing." : o.status === "processing" ? "Shipping an order needs a tracking number." : o.status === "shipped" ? "Mark it completed once it has been delivered." : o.status === "cancelled" ? "This order was declined." : "This order is complete."}>
             <div className="space-y-4">
+              {o.status === "pending" && (<>
+                {o.payment.status === "submitted"
+                  ? <Notice kind="ok">The customer submitted a payment{o.payment.method ? ` with ${o.payment.method.name}` : ""}{o.payment.hasReceipt ? ". Check the receipt against the amount due before you confirm" : ""}.</Notice>
+                  : <Notice kind="warn">The customer has not submitted a payment yet. Wait for it, or confirm without one if you have arranged payment another way.</Notice>}
+                {o.payment.status !== "submitted" && <Toggle checked={withoutPayment} onChange={setWithoutPayment} label="Payment was arranged another way" hint="Lets you confirm without a submitted payment. This is recorded in the activity log." />}
+                <div className="flex flex-wrap gap-3">
+                  <button className={btnPrimary} disabled={busy || (o.payment.status !== "submitted" && !withoutPayment)} onClick={() => patch({ status: "processing", withoutPayment: o.payment.status !== "submitted" }, "Order confirmed. It is now Processing.")}><Check size={16} /> Confirm order</button>
+                  <button className={btnDanger} disabled={busy} onClick={() => { setDeclining(!declining); setErr(""); }}><XCircle size={16} /> Decline order</button>
+                </div>
+                {declining && (
+                  <form className="space-y-3 rounded-md border border-silver bg-off-white p-4" onSubmit={(e) => { e.preventDefault(); patch({ status: "cancelled", reason }, "Order declined."); }}>
+                    <Field label="Reason (required)"><input className="input" required value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="e.g. Receipt does not match the amount" /></Field>
+                    <button className={btnDanger} disabled={busy || !reason.trim()}>Decline this order</button>
+                  </form>
+                )}
+              </>)}
               {o.status === "processing" && (
                 <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); patch({ status: "shipped", trackingNumber: tracking, courier }, "Marked as shipped out."); }}>
                   <Field label="Tracking number (required)"><input className="input" required value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={60} autoComplete="off" placeholder="e.g. PH1234567890" /></Field>
@@ -127,6 +151,7 @@ export function OrderDetail() {
                   <button className={btnPrimary} disabled={busy} onClick={() => patch({ status: "completed" }, "Marked as completed.")}><Check size={16} /> Mark as completed</button>
                 </div>
               </>)}
+              {o.status === "cancelled" && <p className="text-sm">This order was declined and will not be shipped.</p>}
               {o.status === "completed" && <p className="text-sm">Completed{o.completedAt ? ` on ${fmtDate(o.completedAt)}` : ""}.{o.trackingNumber && <> Tracking <strong>{o.trackingNumber}</strong>{o.courier && ` (${o.courier})`}.</>}</p>}
               {err && <Notice kind="error">{err}</Notice>}{ok && <Notice kind="ok">{ok}</Notice>}
             </div>
@@ -146,7 +171,7 @@ export function OrderDetail() {
               <div className="flex justify-between"><dt className="text-charcoal/80">Delivery{o.providerName && ` (${o.providerName})`}</dt><dd className="tnum">{formatPHP(o.deliveryFeeCentavos)}</dd></div>
               <div className="flex justify-between border-t border-silver pt-2 text-base font-semibold"><dt>Total</dt><dd className="tnum">{formatPHP(o.totalCentavos)}</dd></div>
             </dl>
-            <p className="px-5 pb-4 pt-3 text-xs text-charcoal/70">Payment is arranged by you with the customer. Prices are as listed when the order was placed.</p>
+            <p className="px-5 pb-4 pt-3 text-xs text-charcoal/70">Prices are as listed when the order was placed.</p>
           </Card>
 
           <Card title="Activity">
@@ -163,6 +188,20 @@ export function OrderDetail() {
         </div>
 
         <div className="space-y-6">
+          <Card title="Payment" actions={<Badge tone={PAY_TONE[o.payment.status]}>{payStatusLabel(o.payment.status)}</Badge>}>
+            <dl className="space-y-2 text-sm">
+              <div className="flex justify-between gap-3"><dt className="text-charcoal/75">Method</dt><dd className="font-medium">{o.payment.method?.name ?? "Not chosen yet"}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-charcoal/75">Amount due</dt><dd className="tnum font-medium">{formatPHP(o.totalCentavos)}</dd></div>
+              {o.payment.submittedAt && <div className="flex justify-between gap-3"><dt className="text-charcoal/75">Submitted</dt><dd>{fmtDate(o.payment.submittedAt)}</dd></div>}
+              {o.payment.confirmedAt && <div className="flex justify-between gap-3"><dt className="text-charcoal/75">Confirmed</dt><dd>{fmtDate(o.payment.confirmedAt)}{o.payment.confirmedBy && ` by ${o.payment.confirmedBy}`}</dd></div>}
+            </dl>
+            {o.payment.hasReceipt ? (
+              <a href={`/api/admin/orders/${o.id}/receipt`} target="_blank" rel="noreferrer" className="mt-4 block overflow-hidden rounded-md border border-silver" aria-label="Open the receipt in a new tab">
+                <img src={`/api/admin/orders/${o.id}/receipt`} alt={`Payment receipt for order ${o.number}`} loading="lazy" className="max-h-80 w-full bg-off-white object-contain" />
+                <span className="flex items-center justify-center gap-2 border-t border-silver bg-off-white py-2 text-xs font-medium text-forest"><ReceiptText size={14} aria-hidden="true" /> Open full size <ExternalLink size={12} aria-hidden="true" /></span>
+              </a>
+            ) : <p className="mt-4 text-xs text-charcoal/70">{o.payment.method?.kind === "cod" ? "Cash on delivery. No receipt is needed." : "No receipt uploaded."}</p>}
+          </Card>
           <Card title="Customer">
             <div className="flex items-center gap-3"><Avatar name={o.customer.name} size={40} /><p className="font-semibold">{o.customer.name}</p></div>
             <ul className="mt-4 space-y-2.5 text-sm">

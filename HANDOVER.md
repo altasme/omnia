@@ -3,7 +3,7 @@ Date: 2026-12-17 · Spec version: v1 · Preview URL: https://omnia-bio-wellness.
 
 ## 1. Delivered
 - Routes (prerendered): `/`, `/about`, `/products`, `/products/:slug` (products added in the admin after a build load live), `/cart`, `/checkout`, `/order-received` (these three noindex), `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
-- **Order form** at `/checkout`: customer details, Philippine address by region, delivery option and fee by region, consent. Orders are stored in D1 and appear in the admin. No online payment.
+- **Order form** at `/checkout`: customer details, Philippine address by region, delivery option and fee by region, consent. Orders are stored in D1 and appear in the admin. After placing an order the customer goes to `/payment`, then `/thank-you` (see Payments below).
 - **Admin at `/admin`:** Orders (Processing, Shipped out with a required tracking number, Completed), Products and prices, Delivery providers with fees per region, Website text and photos, FAQs, Account. See `docs/BACKEND.md`.
 - A product can be added to the cart only if it is eligible, `inquiryApproved`, and has a price. A product without a price shows the inquiry button only.
 - Published products: **none in production**. The collection shows PH-03 "Our collection is being prepared." until products are added in the admin (G3 open). The preview has 3 sample products and one sample delivery provider ("delete before launch").
@@ -46,7 +46,7 @@ npm run deploy         # build, check:launch, wrangler deploy
 |---|---|---|
 | `FEATURES.catalogSource` | static | database (VISTA) |
 | `FEATURES.cms`, `news` | off | VISTA |
-| `FEATURES.commerce` | **on** (cart, order form) | server orders and payments (separate quote) |
+| `FEATURES.commerce` | **on** (cart, order form) | payment gateway and automatic payment checks (separate quote) |
 | `FEATURES.accounts` | off | separate quote |
 | `AccountSlot` | renders nothing | accounts |
 | `BagSlot`, `CardActionSlot`, `PurchaseSlot` | live: cart icon, Add to cart | same slots, backed by an order API |
@@ -100,3 +100,8 @@ Cloudflare account and Workers project: to be created by ALTAVENTURES. No creden
 - **About page** redesigned (hero actions, philosophy with imagery, values as a four card grid).
 - **Copy** was rewritten in a beauty and wellness voice; FAQs are about ordering, delivery and support.
 - **FAQ management:** `/admin/faqs` lets staff add, edit, reorder and remove questions. The list is stored as one JSON value in the D1 `content` table under key `data:faqs` and applied by the site at load. Until it is first saved the built-in answers in `src/content/site.ts` show; "Restore original" deletes the saved list. An empty list hides the home page FAQ section and shows a short message on `/faqs`. FAQs are no longer editable in the Website text editor.
+- **Payments (manual):** after the order form the customer lands on `/payment`, picks a method the admin has switched on (GCash, Maya, bank transfer, cash on delivery), sees the amount due and the account details (with a QR if one was uploaded), and for GCash, Maya and bank transfer must upload a receipt screenshot (JPG, PNG or WebP, up to 5 MB, checked by file signature). Cash on delivery needs no receipt. Then `/thank-you` shows the order number and what happens next. The site does not move money and does not verify receipts automatically.
+- **Order stages now:** To confirm (new), Processing, Shipped out (tracking number required), Completed, and Declined (reason required). An admin must confirm an order, after checking the receipt, before it moves to Processing. Confirming without a submitted payment is possible only by ticking "Payment was arranged another way", and is recorded in the activity log.
+- **Payment methods in `/admin/payments`:** add, edit, hide or remove methods. With none active, customers are told Omnia will contact them with payment instructions. Receipts are stored privately in R2 under `receipts/` (never served from `/media`) and opened only by a signed-in admin. The customer reaches the payment screen with the order number and mobile number (the same check as Track your order); returning customers use the "Complete your payment" link on that page.
+- **Admin speed:** D1 is in eastern North America (ENAM). The admin now makes one database round trip per screen (session row cached for 15 seconds per Worker instance, counts and lists fetched in single batches, lighter order lists), shows the last answer instantly while refreshing, and the page shell starts the sign-in check and loads the admin code in parallel. If staff are mostly in the Philippines, moving the database to an Asia-Pacific location would cut the remaining delay further (see Next steps).
+- **Next steps (payments):** email or SMS when an order is confirmed or shipped; an automatic gateway if the client wants one; move D1 closer to the customers.

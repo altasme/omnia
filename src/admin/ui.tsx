@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AlertCircle, CheckCircle2, ChevronRight, Info, type LucideIcon } from "lucide-react";
-import type { Stage } from "./adminApi";
+import { dataCache, type Stage } from "./adminApi";
 
 // Admin design system. One set of primitives so every screen reads the same: surfaces, controls, status, tables, page frames.
 export const card = "min-w-0 rounded-lg border border-silver bg-white shadow-[0_1px_2px_rgba(6,78,69,0.05)]";
@@ -39,7 +39,7 @@ export function Badge({ children, tone = "neutral", dot }: { children: ReactNode
   const t: Tone = tone === "plain" ? "neutral" : tone === "dark" ? "brand" : tone;
   return <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[t]}`}>{dot && <span className={`size-1.5 rounded-full ${DOTS[t]}`} aria-hidden="true" />}{children}</span>;
 }
-const STAGE_TONE: Record<Stage, Tone> = { processing: "warn", shipped: "soft", completed: "brand" };
+const STAGE_TONE: Record<Stage, Tone> = { pending: "warn", processing: "neutral", shipped: "soft", completed: "brand", cancelled: "danger" };
 export function StageBadge({ stage, label }: { stage: Stage; label: string }) { return <Badge tone={STAGE_TONE[stage]} dot>{label}</Badge>; }
 
 export function Field({ label, hint, children, className = "" }: { label: string; hint?: string; children: ReactNode; className?: string }) {
@@ -103,14 +103,15 @@ export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
   return <span aria-hidden="true" style={{ width: size, height: size, fontSize: size * 0.38 }} className="inline-grid shrink-0 place-items-center rounded-full bg-mint font-semibold text-emerald">{initials}</span>;
 }
 
-// Loads data, exposes reload(). Errors are shown by the caller.
-export function useData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
-  const [data, setData] = useState<T | null>(null);
+// Loads data, exposes reload(). Errors are shown by the caller. Pass a key to show the last answer at once while it refreshes.
+export function useData<T>(loader: () => Promise<T>, deps: unknown[] = [], key?: string) {
+  const [data, setData] = useState<T | null>(() => (key && dataCache.has(key) ? (dataCache.get(key) as T) : null));
   const [error, setError] = useState("");
   const [tick, setTick] = useState(0);
   useEffect(() => {
     let on = true;
-    loader().then((d) => { if (on) { setData(d); setError(""); } }).catch((e) => on && setError(e instanceof Error ? e.message : "Could not load."));
+    if (key && dataCache.has(key)) setData(dataCache.get(key) as T);
+    loader().then((d) => { if (on) { if (key) dataCache.set(key, d); setData(d); setError(""); } }).catch((e) => on && setError(e instanceof Error ? e.message : "Could not load."));
     return () => { on = false; };
   }, [...deps, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const reload = useCallback(() => setTick((t) => t + 1), []);

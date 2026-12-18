@@ -76,9 +76,9 @@ export async function createOrder(env: Env, req: Request) {
     try {
       await env.DB.prepare(
         `INSERT INTO orders (id, number, status, created_at, updated_at, customer, address, items, subtotal, delivery_fee, total, provider_id, provider_name, notes, history)
-         VALUES (?, ?, 'processing', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+         VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .bind(id, number, now, now, JSON.stringify({ name, phone, email }), JSON.stringify(address), JSON.stringify(items), subtotal, fee, total, rule!.id, rule!.name, notes,
-          JSON.stringify([{ at: now, status: "processing", by: "customer", note: "Order placed" }])).run();
+          JSON.stringify([{ at: now, status: "pending", by: "customer", note: "Order placed" }])).run();
       return json({ number, subtotalCentavos: subtotal, deliveryFeeCentavos: fee, totalCentavos: total }, 201);
     } catch (e) { if (!/UNIQUE/i.test(String(e))) throw e; }
   }
@@ -89,20 +89,24 @@ export { REGIONS };
 // Order lookup for customers. Needs both the order number and the mobile number used on the order, is throttled, and
 // answers with the same message for "no such order" and "wrong mobile number". Returns no address or contact details.
 const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
-export async function trackOrder(env: Env, req: Request) {
-  if (!(await throttle(env, req, "track", 10, 900))) bad("Too many attempts. Please try again in a few minutes.", 429);
-  const b = await readJson(req, 2_000);
-  const number = String(b.number ?? "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24);
-  const phone = digits(b.phone);
-  const row = number && phone.length >= 7
-    ? await env.DB.prepare("SELECT number, status, created_at, shipped_at, completed_at, tracking_number, courier, provider_name, total, customer FROM orders WHERE number = ?").bind(number).first<any>()
-    : null;
+export async function findOrder(env: Env, numberRaw: unknown, phoneRaw: unknown, cols = "*") {
+  const number = String(numberRaw ?? "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24);
+  const phone = digits(phoneRaw);
+  const row = number && phone.length >= 7 ? await env.DB.prepare(`SELECT ${cols}, customer FROM orders WHERE number = ?`).bind(number).first<any>() : null;
   const theirs = row ? digits(JSON.parse(row.customer).phone) : "";
   // Compare the last 9 digits so +63 917... and 0917... both match.
   if (!row || theirs.slice(-9) !== phone.slice(-9)) bad("We could not find an order with those details. Check the order number and mobile number.", 404);
+  return row;
+}
+export async function trackOrder(env: Env, req: Request) {
+  if (!(await throttle(env, req, "track", 10, 900))) bad("Too many attempts. Please try again in a few minutes.", 429);
+  const b = await readJson(req, 2_000);
+  const row = await findOrder(env, b.number, b.phone, "number, status, created_at, shipped_at, completed_at, tracking_number, courier, provider_name, total, payment_status, payment_method");
+  const method = row.payment_method ? JSON.parse(row.payment_method) : null;
   return json({
     number: row.number, status: row.status, orderedAt: row.created_at, shippedAt: row.shipped_at, completedAt: row.completed_at,
     trackingNumber: row.tracking_number, courier: row.courier, deliveryBy: row.provider_name, totalCentavos: row.total,
+    paymentStatus: row.payment_status, paymentMethod: method ? { kind: method.kind, name: method.name } : null,
   }, 200, { "Cache-Control": "no-store" });
 }
 

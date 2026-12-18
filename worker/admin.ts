@@ -6,9 +6,10 @@ import { allProducts, liveStatus, parseProduct, rowToProduct } from "./products"
 import { bad, json, nowIso, readJson } from "./util";
 import { FAQ_KEY } from "./public";
 import { FAQS } from "../src/content/site";
+import { adminMethods, adminReceipt } from "./payments";
 
 const SLOTS = ["hero.photo", "hero.photoMobile", "cta.background", "header.art", "brand.logo"];
-const FLOW = ["processing", "shipped", "completed"] as const;
+const FLOW = ["pending", "processing", "shipped", "completed", "cancelled"] as const;
 
 export async function adminRoute(env: Env, req: Request, url: URL): Promise<Response> {
   if (!env.SESSION_SECRET) return json({ error: "Admin is not configured." }, 503);
@@ -23,7 +24,7 @@ export async function adminRoute(env: Env, req: Request, url: URL): Promise<Resp
   if (path === "/login" && method === "POST") {
     const b = await readJson(req, 2000);
     const { cookie, admin } = await login(env, req, b.username, b.password);
-    return json({ admin }, 200, { "Set-Cookie": cookie });
+    return json({ admin, preview: env.ENV_MODE === "preview" }, 200, { "Set-Cookie": cookie });
   }
   if (path === "/logout" && method === "POST") return json({ ok: true }, 200, { "Set-Cookie": clearCookie() });
 
@@ -40,6 +41,8 @@ export async function adminRoute(env: Env, req: Request, url: URL): Promise<Resp
   const seg = path.split("/").filter(Boolean);
   switch (seg[0]) {
     case "stats": return stats(env);
+    case "dashboard": return dashboard(env);
+    case "payments": return adminMethods(env, req, seg[1]);
     case "orders": return orders(env, req, url, seg, admin);
     case "inquiries": return inquiries(env, req, url, seg, admin);
     case "products": return products(env, req, seg);
@@ -51,14 +54,33 @@ export async function adminRoute(env: Env, req: Request, url: URL): Promise<Resp
   return json({ error: "Not found" }, 404);
 }
 
+// One round trip to the database for the counts the sidebar and dashboard show.
 async function stats(env: Env) {
-  const { results } = await env.DB.prepare("SELECT status, COUNT(*) AS n FROM orders GROUP BY status").all<{ status: string; n: number }>();
-  const counts: Record<string, number> = { processing: 0, shipped: 0, completed: 0 };
-  for (const r of results) counts[r.status] = r.n;
-  const prods = await allProducts(env);
-  const live = prods.filter((p) => liveStatus(env, p).live).length;
-  const inq = await env.DB.prepare("SELECT COUNT(*) AS n FROM inquiries WHERE status = 'new'").first<{ n: number }>();
-  return json({ orders: counts, products: { total: prods.length, live }, inquiries: { new: inq?.n ?? 0 } });
+  const [byStatus, inq, prods] = await env.DB.batch([
+    env.DB.prepare("SELECT status, COUNT(*) AS n FROM orders GROUP BY status"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM inquiries WHERE status = 'new'"),
+    env.DB.prepare("SELECT id, data FROM products"),
+  ]);
+  const counts: Record<string, number> = { pending: 0, processing: 0, shipped: 0, completed: 0, cancelled: 0 };
+  for (const r of byStatus.results as { status: string; n: number }[]) counts[r.status] = r.n;
+  const list = (prods.results as { id: string; data: string }[]).map(rowToProduct);
+  const live = list.filter((p) => liveStatus(env, p).live).length;
+  return json({ orders: counts, products: { total: list.length, live }, inquiries: { new: (inq.results[0] as { n: number })?.n ?? 0 } });
+}
+
+// Everything else the dashboard shows, again in one round trip: the latest orders and the setup checklist.
+async function dashboard(env: Env) {
+  const [recent, delivery, pay, channel] = await env.DB.batch([
+    env.DB.prepare("SELECT id, number, status, created_at, customer, total FROM orders ORDER BY created_at DESC LIMIT 6"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM delivery_providers p JOIN delivery_rules r ON r.provider_id = p.id WHERE p.active = 1 AND r.active = 1"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM payment_methods WHERE active = 1"),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM content WHERE key LIKE 'CONTACT.%' AND TRIM(value) <> ''"),
+  ]);
+  const n = (r: { results: unknown[] }) => (r.results[0] as { n: number })?.n ?? 0;
+  return json({
+    recent: (recent.results as OrderRow[]).map((r) => ({ id: r.id, number: r.number, status: r.status, createdAt: r.created_at, customer: { name: JSON.parse(r.customer).name }, totalCentavos: r.total })),
+    setup: { delivery: n(delivery) > 0, payments: n(pay) > 0, channel: n(channel) > 0 },
+  });
 }
 
 // ---------- inquiries ----------
@@ -94,12 +116,21 @@ async function inquiries(env: Env, req: Request, url: URL, seg: string[], admin:
 
 // ---------- orders ----------
 type OrderRow = Record<string, any>;
-const orderOut = (r: OrderRow) => ({
-  id: r.id, number: r.number, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at,
-  customer: JSON.parse(r.customer), address: JSON.parse(r.address), items: JSON.parse(r.items),
-  subtotalCentavos: r.subtotal, deliveryFeeCentavos: r.delivery_fee, totalCentavos: r.total,
-  providerName: r.provider_name, notes: r.notes, trackingNumber: r.tracking_number, courier: r.courier,
-  shippedAt: r.shipped_at, completedAt: r.completed_at, history: JSON.parse(r.history),
+const orderOut = (r: OrderRow) => {
+  const m = r.payment_method ? JSON.parse(r.payment_method) : null;
+  return {
+    id: r.id, number: r.number, status: r.status, createdAt: r.created_at, updatedAt: r.updated_at,
+    customer: JSON.parse(r.customer), address: JSON.parse(r.address), items: JSON.parse(r.items),
+    subtotalCentavos: r.subtotal, deliveryFeeCentavos: r.delivery_fee, totalCentavos: r.total,
+    providerName: r.provider_name, notes: r.notes, trackingNumber: r.tracking_number, courier: r.courier,
+    shippedAt: r.shipped_at, completedAt: r.completed_at, history: JSON.parse(r.history),
+    payment: { status: r.payment_status, method: m ? { kind: m.kind, name: m.name } : null, hasReceipt: !!r.receipt_key, submittedAt: r.payment_submitted_at, confirmedAt: r.confirmed_at, confirmedBy: r.confirmed_by },
+  };
+};
+// The list only needs a few columns, so it does not load or parse items, history or addresses in full.
+const listOut = (r: OrderRow) => ({
+  id: r.id, number: r.number, status: r.status, createdAt: r.created_at, customer: { name: JSON.parse(r.customer).name }, address: { region: JSON.parse(r.address).region },
+  totalCentavos: r.total, payment: { status: r.payment_status, method: r.payment_method ? { kind: JSON.parse(r.payment_method).kind, name: JSON.parse(r.payment_method).name } : null },
 });
 
 async function orders(env: Env, req: Request, url: URL, seg: string[], admin: Admin) {
@@ -108,9 +139,10 @@ async function orders(env: Env, req: Request, url: URL, seg: string[], admin: Ad
     const where: string[] = [], args: unknown[] = [];
     if (status && (FLOW as readonly string[]).includes(status)) { where.push("status = ?"); args.push(status); }
     if (q) { where.push("(number LIKE ? OR customer LIKE ? OR tracking_number LIKE ?)"); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
-    const { results } = await env.DB.prepare(`SELECT * FROM orders ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY created_at DESC LIMIT 200`).bind(...args).all<OrderRow>();
-    return json({ orders: results.map(orderOut) });
+    const { results } = await env.DB.prepare(`SELECT id, number, status, created_at, customer, address, total, payment_status, payment_method FROM orders ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY created_at DESC LIMIT 150`).bind(...args).all<OrderRow>();
+    return json({ orders: results.map(listOut) });
   }
+  if (seg[2] === "receipt" && req.method === "GET") return adminReceipt(env, seg[1]);
   const row = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(seg[1]).first<OrderRow>();
   if (!row) return json({ error: "Order not found" }, 404);
   if (req.method === "GET") return json({ order: orderOut(row) });
@@ -124,20 +156,31 @@ async function orders(env: Env, req: Request, url: URL, seg: string[], admin: Ad
   if (tracking && !/^[A-Za-z0-9][A-Za-z0-9 \-_/]{2,58}$/.test(tracking)) bad("Tracking number may use letters, numbers, spaces and hyphens (3 to 60 characters).", 422);
   const history = JSON.parse(row.history) as unknown[];
   const now = nowIso();
-  let shippedAt = row.shipped_at, completedAt = row.completed_at;
+  let shippedAt = row.shipped_at, completedAt = row.completed_at, payStatus = row.payment_status, confirmedAt = row.confirmed_at, confirmedBy = row.confirmed_by;
 
   if (to !== from) {
-    const ok = (from === "processing" && to === "shipped") || (from === "shipped" && to === "completed");
-    if (!ok) bad("Orders move forward one stage at a time: Processing, Shipped out, Completed.", 409);
-    if (to === "shipped") { if (!tracking) bad("A tracking number is required to mark an order as shipped out.", 422); shippedAt = now; }
-    if (to === "completed") completedAt = now;
-    history.push({ at: now, status: to, by: admin.username, note: to === "shipped" ? `Tracking ${tracking}${courier ? ` (${courier})` : ""}` : "Order completed" });
-  } else if (tracking !== (row.tracking_number ?? "") && from !== "processing") {
+    const ok = (from === "pending" && (to === "processing" || to === "cancelled")) || (from === "processing" && to === "shipped") || (from === "shipped" && to === "completed");
+    if (!ok) bad("Orders move forward one stage at a time: Confirm, Processing, Shipped out, Completed.", 409);
+    if (to === "processing") {
+      // Confirming an order. Online payments need the customer's receipt first, unless the admin says payment was arranged another way.
+      if (row.payment_status !== "submitted" && b.withoutPayment !== true) bad("The customer has not submitted a payment yet. Confirm without a payment only if you have arranged it another way.", 422);
+      payStatus = "confirmed"; confirmedAt = now; confirmedBy = admin.username;
+      history.push({ at: now, status: to, by: admin.username, note: row.payment_status === "submitted" ? "Order confirmed, payment verified" : "Order confirmed without a submitted payment" });
+    } else if (to === "cancelled") {
+      const reason = typeof b.reason === "string" ? b.reason.trim().slice(0, 200) : "";
+      if (!reason) bad("Add a short reason for declining this order.", 422);
+      history.push({ at: now, status: to, by: admin.username, note: `Order declined: ${reason}` });
+    } else {
+      if (to === "shipped") { if (!tracking) bad("A tracking number is required to mark an order as shipped out.", 422); shippedAt = now; }
+      if (to === "completed") completedAt = now;
+      history.push({ at: now, status: to, by: admin.username, note: to === "shipped" ? `Tracking ${tracking}${courier ? ` (${courier})` : ""}` : "Order completed" });
+    }
+  } else if (tracking !== (row.tracking_number ?? "") && (from === "shipped" || from === "completed")) {
     if (!tracking) bad("A shipped order must keep its tracking number.", 422);
     history.push({ at: now, status: from, by: admin.username, note: `Tracking updated to ${tracking}` });
-  } else if (from === "processing" && b.trackingNumber) bad("Mark the order as shipped out to save a tracking number.", 422);
-  await env.DB.prepare("UPDATE orders SET status = ?, tracking_number = ?, courier = ?, shipped_at = ?, completed_at = ?, updated_at = ?, history = ? WHERE id = ?")
-    .bind(to, tracking || null, courier || null, shippedAt ?? null, completedAt ?? null, now, JSON.stringify(history), row.id).run();
+  } else if ((from === "pending" || from === "processing") && b.trackingNumber) bad("Mark the order as shipped out to save a tracking number.", 422);
+  await env.DB.prepare("UPDATE orders SET status = ?, tracking_number = ?, courier = ?, shipped_at = ?, completed_at = ?, payment_status = ?, confirmed_at = ?, confirmed_by = ?, updated_at = ?, history = ? WHERE id = ?")
+    .bind(to, tracking || null, courier || null, shippedAt ?? null, completedAt ?? null, payStatus, confirmedAt ?? null, confirmedBy ?? null, now, JSON.stringify(history), row.id).run();
   return json({ order: orderOut((await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(row.id).first<OrderRow>())!) });
 }
 

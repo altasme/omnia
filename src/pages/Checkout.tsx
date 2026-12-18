@@ -9,12 +9,13 @@ import { api } from "../lib/api";
 import { track } from "../lib/analytics";
 import { formatPHP } from "../lib/money";
 import { REGIONS } from "../data/regions";
+import { savePay } from "../lib/payState";
 
 type Option = { id: string; name: string; note: string | null; feeCentavos: number; eta: string | null };
 const EMPTY = { name: "", phone: "", email: "", region: "", province: "", city: "", barangay: "", street: "", postal: "", notes: "", hp: "" };
 
 // A real order form. The Worker prices the order from the database, so the totals shown here are only a preview.
-// Omnia confirms the final amount and arranges payment: no payment is taken on this site.
+// After the order is placed the customer goes to the payment screen to choose how to pay and upload a receipt.
 export function Component() {
   const { lines, subtotalCentavos, ready, clear } = useCart();
   const nav = useNavigate();
@@ -52,7 +53,8 @@ export function Component() {
       } });
       track("purchase_request");
       clear();
-      nav(`/order-received?no=${encodeURIComponent(r.number)}&total=${r.totalCentavos}`);
+      savePay({ number: r.number, phone: f.phone });
+      nav("/payment");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
@@ -133,7 +135,7 @@ export function Component() {
                   </label>
                   <div ref={errRef} tabIndex={-1} role="alert" className="outline-none">{error && <p className="mt-5 rounded-brand border border-charcoal bg-off-white p-4 font-medium">{error}</p>}</div>
                   <div className="mt-6"><Button type="submit" disabled={busy || !consent} className="w-full sm:w-auto">{busy ? "Placing order..." : "Place order"}</Button></div>
-                  <p className="mt-3 text-sm text-charcoal/80">No payment is taken on this site. Omnia contacts you to confirm availability and the total, and to arrange payment.</p>
+                  <p className="mt-3 text-sm text-charcoal/80">Next, you choose how to pay and upload your receipt. Your order is confirmed once we have checked your payment.</p>
                 </fieldset>
               </div>
 
@@ -147,7 +149,7 @@ export function Component() {
                   <div className="flex justify-between"><dt>Delivery</dt><dd>{fee == null ? "Choose a region" : formatPHP(fee)}</dd></div>
                   <div className="flex items-baseline justify-between border-t border-silver pt-3"><dt className="font-medium">Total</dt><dd className="price text-3xl">{formatPHP(subtotalCentavos + (fee ?? 0))}</dd></div>
                 </dl>
-                <div className="mt-5"><Link to="/cart" className="inline-flex min-h-11 items-center text-sm font-medium text-forest underline underline-offset-4">Edit bag</Link></div>
+                <div className="mt-5"><Link to="/cart" className="inline-flex min-h-11 items-center text-sm font-medium text-forest underline underline-offset-4">Edit cart</Link></div>
               </aside>
             </form>
           )}

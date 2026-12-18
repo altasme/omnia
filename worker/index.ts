@@ -2,6 +2,7 @@ import type { Env } from "./env";
 import { adminRoute } from "./admin";
 import { createOrder, trackOrder, createInquiry, deliveryOptions, publicCatalog, publicContent } from "./public";
 import { eligibleProducts } from "./products";
+import { paymentInfo, submitPayment } from "./payments";
 import { HttpError, isPreview, json, SECURITY } from "./util";
 
 // Pages that are rendered in the browser only: /admin and product pages created after the last build.
@@ -51,6 +52,8 @@ async function handle(req: Request, env: Env): Promise<Response> {
         if (m === "POST" && p === "/api/orders") return await createOrder(env, req);
         if (m === "POST" && p === "/api/inquiries") return await createInquiry(env, req);
         if (m === "POST" && p === "/api/orders/track") return await trackOrder(env, req);
+        if (m === "POST" && p === "/api/orders/payment-info") return await paymentInfo(env, req);
+        if (m === "POST" && p === "/api/orders/pay") return await submitPayment(env, req);
         if (m === "GET" && p === "/api/health") return json({ ok: true, products: (await eligibleProducts(env)).length });
         return json({ error: "Not found" }, 404);
       }

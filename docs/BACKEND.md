@@ -29,7 +29,7 @@ One Cloudflare Worker (`worker/index.ts`) serves the prerendered site and the AP
 - Order form: honeypot field, 5 orders per hour per connection, consent required.
 
 ## Not built (next steps, separate quotes where noted)
-- Online payment (gateway, payment status). Orders are payable by arrangement today.
+- Online payment gateway and automatic receipt checking. Payment today is manual: the customer pays outside the site and uploads a receipt, and an admin confirms the order.
 - Email or SMS to the customer and to staff (new order, shipped with tracking). Needs an email provider.
 - Customer order tracking page and customer accounts.
 - More than one admin user and roles. The table has a `role` column ready. Spec section 16 says approval fields must not be editable by ordinary editors, so add an editor role before giving anyone else access.

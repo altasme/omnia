@@ -24,6 +24,12 @@ export async function login(env: Env, req: Request, username: string, password: 
   return { cookie: sessionCookie(await token(env, row)), admin: { username: row.username, role: row.role, mustChange: !!row.must_change } as Admin };
 }
 
+// The admin row is checked on every request. Keep it for a few seconds per isolate so a screen that makes several calls
+// pays for one database round trip, not one per call. The key includes the password fingerprint from the token, so a new
+// password (new token) always reads fresh, and the cache is emptied on a password change.
+const seen = new Map<string, { row: Row; exp: number }>();
+const SEEN_MS = 15_000;
+
 export async function currentAdmin(env: Env, req: Request): Promise<Admin | null> {
   if (!env.SESSION_SECRET) return null;
   const m = /(?:^|;\s*)omnia_admin=([^;]+)/.exec(req.headers.get("Cookie") ?? "");
@@ -33,8 +39,14 @@ export async function currentAdmin(env: Env, req: Request): Promise<Admin | null
   let p: { u: string; exp: number; v: string };
   try { p = JSON.parse(new TextDecoder().decode(unb64u(body))); } catch { return null; }
   if (!p.exp || p.exp < Date.now() / 1000) return null;
-  const row = await env.DB.prepare("SELECT * FROM admin_users WHERE username = ?").bind(p.u).first<Row>();
-  if (!row || row.hash.slice(0, 10) !== p.v) return null; // a password change ends old sessions
+  const key = `${p.u}:${p.v}`, hit = seen.get(key);
+  let row: Row | null | undefined = hit && hit.exp > Date.now() ? hit.row : undefined;
+  if (!row) {
+    row = await env.DB.prepare("SELECT * FROM admin_users WHERE username = ?").bind(p.u).first<Row>();
+    if (!row || row.hash.slice(0, 10) !== p.v) { seen.delete(key); return null; } // a password change ends old sessions
+    if (seen.size > 50) seen.clear();
+    seen.set(key, { row, exp: Date.now() + SEEN_MS });
+  }
   return { username: row.username, role: row.role, mustChange: !!row.must_change };
 }
 
@@ -46,6 +58,7 @@ export async function changePassword(env: Env, admin: Admin, current: string, ne
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const hash = b64u(await pbkdf2(next, salt));
   await env.DB.prepare("UPDATE admin_users SET salt = ?, hash = ?, must_change = 0 WHERE username = ?").bind(b64u(salt), hash, admin.username).run();
+  seen.clear();
   const fresh: Row = { ...(row as Row), hash, salt: b64u(salt) };
   return sessionCookie(await token(env, fresh));
 }

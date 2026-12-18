@@ -1,11 +1,23 @@
+import { createContext } from "react";
 import { api } from "../lib/api";
 import type { Product } from "../data/types";
 
-export const adm = <T = any>(path: string, init: Parameters<typeof api>[1] = {}) => api<T>(`/api/admin${path}`, { ...init, admin: true });
+// Screens show the last answer straight away and refresh in the background. Any change (POST, PUT, PATCH, DELETE) empties it.
+export const dataCache = new Map<string, unknown>();
+export const adm = <T = any>(path: string, init: Parameters<typeof api>[1] = {}) => {
+  if (init.method && init.method !== "GET") dataCache.clear();
+  return api<T>(`/api/admin${path}`, { ...init, admin: true });
+};
 
-export type Stage = "processing" | "shipped" | "completed";
-export const STAGES: { id: Stage; label: string }[] = [{ id: "processing", label: "Processing" }, { id: "shipped", label: "Shipped out" }, { id: "completed", label: "Completed" }];
-export const stageLabel = (s: string) => STAGES.find((x) => x.id === s)?.label ?? s;
+export type Stats = { orders: Record<string, number>; products: { total: number; live: number }; inquiries: { new: number } };
+export const StatsCtx = createContext<{ stats: Stats | null; reload: () => void }>({ stats: null, reload: () => {} });
+
+export type Stage = "pending" | "processing" | "shipped" | "completed" | "cancelled";
+// The four stages an order moves through. An order that is declined ends as "cancelled".
+export const STAGES: { id: Stage; label: string }[] = [{ id: "pending", label: "To confirm" }, { id: "processing", label: "Processing" }, { id: "shipped", label: "Shipped out" }, { id: "completed", label: "Completed" }];
+export const stageLabel = (s: string) => (s === "cancelled" ? "Declined" : STAGES.find((x) => x.id === s)?.label ?? s);
+export type PayStatus = "unpaid" | "submitted" | "confirmed";
+export const payStatusLabel = (s: string) => (s === "confirmed" ? "Confirmed" : s === "submitted" ? "To verify" : "Awaiting payment");
 
 export type Order = {
   id: string; number: string; status: Stage; createdAt: string; updatedAt: string;
@@ -15,7 +27,10 @@ export type Order = {
   subtotalCentavos: number; deliveryFeeCentavos: number; totalCentavos: number;
   providerName: string | null; notes: string | null; trackingNumber: string | null; courier: string | null;
   shippedAt: string | null; completedAt: string | null; history: { at: string; status: string; by: string; note: string }[];
+  payment: { status: PayStatus; method: { kind: string; name: string } | null; hasReceipt: boolean; submittedAt: string | null; confirmedAt: string | null; confirmedBy: string | null };
 };
+export type OrderListItem = { id: string; number: string; status: Stage; createdAt: string; customer: { name: string }; address: { region: string }; totalCentavos: number; payment: { status: PayStatus; method: { kind: string; name: string } | null } };
+export type PaymentMethodAdmin = { id: string; kind: "gcash" | "maya" | "bank" | "cod"; name: string; accountName: string; accountNumber: string; bankName: string; instructions: string; qrUrl: string; active: boolean };
 export type Inquiry = { id: string; createdAt: string; firstName: string; phone: string; email: string; status: "new" | "contacted" | "closed"; note: string; handledAt: string | null; handledBy: string | null };
 export type AdminProduct = Product & { live: boolean; reasons: string[] };
 export type Provider = { id: string; name: string; note: string; active: boolean; rules: { region: string; feeCentavos: number; eta: string; active: boolean }[] };

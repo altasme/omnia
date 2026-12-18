@@ -1,10 +1,10 @@
-import { createContext, useContext, useEffect, useId, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight, Check, CircleHelp, ClipboardList, Inbox, ExternalLink, Eye, EyeOff, LayoutDashboard, ListChecks, LogOut, Menu, Package, PackageCheck, PanelsTopLeft, ShieldCheck, Truck, UserCog, X, Circle, Clock } from "lucide-react";
-import { adm, fmtDate, STAGES, stageLabel, type Order, type Provider } from "./adminApi";
+import { ArrowUpRight, Check, CircleHelp, Wallet, ClipboardList, Inbox, ExternalLink, Eye, EyeOff, LayoutDashboard, ListChecks, LogOut, Menu, Package, PackageCheck, PanelsTopLeft, ShieldCheck, Truck, UserCog, X, Circle, Clock } from "lucide-react";
+import { adm, dataCache, fmtDate, StatsCtx, stageLabel, type Stats } from "./adminApi";
 import { Avatar, btnGhost, btnOutline, btnPrimary, Card, Empty, errText, Field, Loading, Notice, PageHeader, StageBadge, useData } from "./ui";
 import { formatPHP } from "../lib/money";
 import OrdersAdmin, { OrderDetail } from "./OrdersAdmin";
@@ -13,15 +13,21 @@ import DeliveryAdmin from "./DeliveryAdmin";
 import WebsiteAdmin from "./WebsiteAdmin";
 import InquiriesAdmin from "./InquiriesAdmin";
 import FaqsAdmin from "./FaqsAdmin";
+import PaymentsAdmin from "./PaymentsAdmin";
 
 type Me = { admin: { username: string; role: string; mustChange: boolean }; preview: boolean };
-type Stats = { orders: Record<string, number>; products: { total: number; live: number }; inquiries: { new: number } };
-const Counts = createContext<Stats | null>(null);
+type Dash = { recent: { id: string; number: string; status: import("./adminApi").Stage; createdAt: string; customer: { name: string }; totalCentavos: number }[]; setup: { delivery: boolean; payments: boolean; channel: boolean } };
 
 export default function AdminApp() {
   const [mounted, setMounted] = useState(false);
   const [me, setMe] = useState<Me | null | undefined>(undefined); // undefined = loading, null = signed out
-  useEffect(() => { setMounted(true); adm<Me | { admin: null }>("/me").then((m) => setMe(m.admin ? (m as Me) : null)).catch(() => setMe(null)); }, []);
+  useEffect(() => {
+    setMounted(true);
+    // The page shell starts this request before the app has downloaded (see scripts/postbuild.mjs), so it is usually already answered.
+    const early = (window as unknown as { __omniaMe?: Promise<Me | { admin: null } | null> }).__omniaMe;
+    (window as unknown as { __omniaMe?: unknown }).__omniaMe = undefined;
+    (early ?? adm<Me | { admin: null }>("/me")).then((m) => setMe(m && m.admin ? (m as Me) : null)).catch(() => setMe(null));
+  }, []);
   return (
     <div className="admin min-h-screen bg-off-white text-charcoal">
       <Helmet><title>Omnia Admin</title><meta name="robots" content="noindex, nofollow" /></Helmet>
@@ -95,7 +101,7 @@ function Login({ onDone }: { onDone: (m: Me) => void }) {
   const [u, setU] = useState("admin"), [p, setP] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   async function go(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
-    try { await adm("/login", { method: "POST", json: { username: u, password: p } }); onDone(await adm<Me>("/me")); }
+    try { onDone(await adm<Me>("/login", { method: "POST", json: { username: u, password: p } })); }
     catch (x) { setErr(errText(x)); setBusy(false); }
   }
   return (
@@ -154,15 +160,15 @@ function ForcedPassword({ onDone }: { onDone: () => void }) {
 
 const NAV_GROUPS = [
   { label: "Overview", items: [{ to: "/admin", label: "Dashboard", Icon: LayoutDashboard, end: true }] },
-  { label: "Sales", items: [{ to: "/admin/orders", label: "Orders", Icon: ClipboardList, badge: "orders" }, { to: "/admin/inquiries", label: "Inquiries", Icon: Inbox, badge: "inquiries" }, { to: "/admin/products", label: "Products", Icon: Package }, { to: "/admin/delivery", label: "Delivery", Icon: Truck }] },
+  { label: "Sales", items: [{ to: "/admin/orders", label: "Orders", Icon: ClipboardList, badge: "orders" }, { to: "/admin/inquiries", label: "Inquiries", Icon: Inbox, badge: "inquiries" }, { to: "/admin/products", label: "Products", Icon: Package }, { to: "/admin/delivery", label: "Delivery", Icon: Truck }, { to: "/admin/payments", label: "Payments", Icon: Wallet }] },
   { label: "Storefront", items: [{ to: "/admin/website", label: "Website", Icon: PanelsTopLeft }, { to: "/admin/faqs", label: "FAQs", Icon: CircleHelp }] },
   { label: "Settings", items: [{ to: "/admin/account", label: "Account", Icon: UserCog }] },
 ];
-const CRUMB: Record<string, string> = { orders: "Orders", inquiries: "Inquiries", products: "Products", delivery: "Delivery", website: "Website", faqs: "FAQs", account: "Account" };
+const CRUMB: Record<string, string> = { orders: "Orders", inquiries: "Inquiries", products: "Products", delivery: "Delivery", payments: "Payments", website: "Website", faqs: "FAQs", account: "Account" };
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
-  const stats = useContext(Counts);
-  const counts: Record<string, number> = { orders: stats?.orders.processing ?? 0, inquiries: stats?.inquiries.new ?? 0 };
+  const { stats } = useContext(StatsCtx);
+  const counts: Record<string, number> = { orders: stats?.orders.pending ?? 0, inquiries: stats?.inquiries.new ?? 0 };
   return (
     <nav aria-label="Admin" className="space-y-6">
       {NAV_GROUPS.map((g) => (
@@ -212,13 +218,20 @@ function Shell({ me, onOut }: { me: Me; onOut: () => void }) {
   const nav = useNavigate();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
-  const { data: stats, reload } = useData(() => adm<Stats>("/stats"));
-  useEffect(() => { reload(); setOpen(false); }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { data: stats, reload } = useData(() => adm<Stats>("/stats"), [], "stats");
+  // Counts refresh when something changed (any save empties the cache) or after 30 seconds, not on every click.
+  const lastStats = useRef(Date.now());
+  const first = useRef(true);
+  useEffect(() => {
+    setOpen(false);
+    if (first.current) { first.current = false; return; }
+    if (!dataCache.has("stats") || Date.now() - lastStats.current > 30_000) { lastStats.current = Date.now(); reload(); }
+  }, [loc.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const seg = loc.pathname.replace(/^\/admin\/?/, "").split("/").filter(Boolean);
   async function signOut() { await adm("/logout", { method: "POST" }); onOut(); nav("/admin"); }
 
   return (
-    <Counts.Provider value={stats}>
+    <StatsCtx.Provider value={{ stats, reload }}>
       <div className="lg:grid lg:grid-cols-[256px_1fr]">
         <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen"><SideContent me={me} onOut={signOut} /></div>
 
@@ -257,6 +270,7 @@ function Shell({ me, onOut }: { me: Me; onOut: () => void }) {
               <Route path="products" element={<ProductsAdmin />} />
               <Route path="products/:id" element={<ProductForm preview={me.preview} />} />
               <Route path="delivery" element={<DeliveryAdmin />} />
+              <Route path="payments" element={<PaymentsAdmin />} />
               <Route path="website" element={<WebsiteAdmin />} />
               <Route path="faqs" element={<FaqsAdmin />} />
               <Route path="account" element={<Account me={me} />} />
@@ -265,7 +279,7 @@ function Shell({ me, onOut }: { me: Me; onOut: () => void }) {
           </main>
         </div>
       </div>
-    </Counts.Provider>
+    </StatsCtx.Provider>
   );
 }
 
@@ -298,30 +312,30 @@ function Stat({ to, label, value, Icon, hint }: { to: string; label: string; val
 }
 
 function Overview({ me }: { me: Me }) {
-  const stats = useContext(Counts);
-  const { data: recent } = useData(() => adm<{ orders: Order[] }>("/orders"));
-  const { data: delivery } = useData(() => adm<{ providers: Provider[] }>("/delivery"));
-  const { data: content } = useData(() => adm<{ text: Record<string, string> }>("/content"));
+  const { stats } = useContext(StatsCtx);
+  const { data: dash } = useData(() => adm<Dash>("/dashboard"), [], "dashboard");
+  const recent = dash ? { orders: dash.recent } : null;
   const hour = new Date().getHours();
   const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const o = stats?.orders ?? {};
-  const open = (o.processing ?? 0) + (o.shipped ?? 0);
+  const open = (o.pending ?? 0) + (o.processing ?? 0) + (o.shipped ?? 0);
 
-  const hasChannel = !!content && Object.entries(content.text).some(([k, v]) => k.startsWith("CONTACT.") && v.trim() !== "");
   const steps = [
     { done: (stats?.products.live ?? 0) > 0, t: "Publish a product", d: "A product goes live when every approval check passes.", to: "/admin/products" },
-    { done: (delivery?.providers.some((p) => p.active && p.rules.some((r) => r.active)) ?? false), t: "Set up delivery", d: "Add a provider, then switch on regions and set fees.", to: "/admin/delivery" },
-    { done: hasChannel, t: "Add a contact channel", d: "Messenger, WhatsApp, phone or email for customers.", to: "/admin/website" },
+    { done: dash?.setup.delivery ?? false, t: "Set up delivery", d: "Add a provider, then switch on regions and set fees.", to: "/admin/delivery" },
+    { done: dash?.setup.payments ?? false, t: "Add a payment method", d: "GCash, Maya, bank transfer or cash on delivery.", to: "/admin/payments" },
+    { done: dash?.setup.channel ?? false, t: "Add a contact channel", d: "Messenger, WhatsApp, phone or email for customers.", to: "/admin/website" },
   ];
   const doneCount = steps.filter((s) => s.done).length;
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`${hello}, ${me.admin.username}`} desc={stats ? [o.processing ? `${o.processing} order${o.processing === 1 ? "" : "s"} waiting to be processed.` : "No orders are waiting.", stats.inquiries.new ? `${stats.inquiries.new} new inquir${stats.inquiries.new === 1 ? "y" : "ies"}.` : ""].filter(Boolean).join(" ") : "Here is what is happening in your store."} />
+      <PageHeader title={`${hello}, ${me.admin.username}`} desc={stats ? [o.pending ? `${o.pending} order${o.pending === 1 ? "" : "s"} waiting to be confirmed.` : "No orders are waiting to be confirmed.", stats.inquiries.new ? `${stats.inquiries.new} new inquir${stats.inquiries.new === 1 ? "y" : "ies"}.` : ""].filter(Boolean).join(" ") : "Here is what is happening in your store."} />
 
       {!stats ? <Loading rows={1} /> : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <li><Stat to="/admin/orders?status=processing" label="Processing" value={o.processing ?? 0} Icon={Clock} hint="Need your attention" /></li>
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <li><Stat to="/admin/orders?status=pending" label="To confirm" value={o.pending ?? 0} Icon={Clock} hint="Check the payment" /></li>
+          <li><Stat to="/admin/orders?status=processing" label="Processing" value={o.processing ?? 0} Icon={PackageCheck} hint="Being prepared" /></li>
           <li><Stat to="/admin/orders?status=shipped" label="Shipped out" value={o.shipped ?? 0} Icon={Truck} hint="On the way to customers" /></li>
           <li><Stat to="/admin/orders?status=completed" label="Completed" value={o.completed ?? 0} Icon={PackageCheck} hint="Delivered" /></li>
           <li><Stat to="/admin/products" label="Live products" value={`${stats.products.live} / ${stats.products.total}`} Icon={Package} hint="Visible on the website" /></li>
@@ -364,7 +378,7 @@ function Overview({ me }: { me: Me }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {STAGES.length > 0 && [{ to: "/admin/products/new", t: "Add a product", d: "Create a listing with photos and price", Icon: Package }, { to: "/admin/delivery", t: "Delivery fees", d: "Providers, regions and prices", Icon: Truck }, { to: "/admin/website", t: "Edit website", d: "Text, photos and contact channels", Icon: PanelsTopLeft }].map(({ to, t, d, Icon }) => (
+        {[{ to: "/admin/products/new", t: "Add a product", d: "Create a listing with photos and price", Icon: Package }, { to: "/admin/delivery", t: "Delivery fees", d: "Providers, regions and prices", Icon: Truck }, { to: "/admin/website", t: "Edit website", d: "Text, photos and contact channels", Icon: PanelsTopLeft }].map(({ to, t, d, Icon }) => (
           <Link key={to} to={to} className="flex items-center gap-4 rounded-lg border border-silver bg-white p-4 transition hover:border-forest hover:shadow-md">
             <span className="grid size-10 place-items-center rounded-lg bg-emerald text-white"><Icon size={20} /></span><span><span className="block font-semibold">{t}</span><span className="block text-sm text-charcoal/75">{d}</span></span>
           </Link>

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { savePay } from "../lib/payState";
+import { Link } from "react-router-dom";
 import { Seo } from "../components/layout/Seo";
 import { PageHeader } from "../components/sections/PageHeader";
 import { Button } from "../components/ui/Button";
@@ -6,9 +8,10 @@ import { api, ApiError } from "../lib/api";
 import { formatPHP } from "../lib/money";
 import { getChannels } from "../lib/cta";
 
-type Found = { number: string; status: "processing" | "shipped" | "completed"; orderedAt: string; shippedAt: string | null; completedAt: string | null; trackingNumber: string | null; courier: string | null; deliveryBy: string | null; totalCentavos: number };
+type Found = { number: string; status: "pending" | "processing" | "shipped" | "completed" | "cancelled"; paymentStatus: "unpaid" | "submitted" | "confirmed"; paymentMethod: { kind: string; name: string } | null; orderedAt: string; shippedAt: string | null; completedAt: string | null; trackingNumber: string | null; courier: string | null; deliveryBy: string | null; totalCentavos: number };
 const STEPS = [
-  { key: "processing", label: "Processing", text: "We received your order and are preparing it." },
+  { key: "pending", label: "Order received", text: "We have your order and are confirming it." },
+  { key: "processing", label: "Processing", text: "Your order is confirmed and we are preparing it." },
   { key: "shipped", label: "Shipped out", text: "Your order is on its way." },
   { key: "completed", label: "Completed", text: "Your order has been delivered." },
 ] as const;
@@ -51,7 +54,7 @@ export function Component() {
               <p className="text-sm text-forest">Order</p>
               <p className="font-display text-3xl text-emerald">{order.number}</p>
               <p className="mt-1 text-charcoal/85">Placed {day(order.orderedAt)}. Total <span className="price">{formatPHP(order.totalCentavos)}</span></p>
-              <ol className="mt-8 space-y-0">
+              {order.status === "cancelled" ? <p className="mt-8 rounded-[4px] border border-charcoal bg-off-white p-4">This order was not confirmed. Please contact us if you have any questions.</p> : <ol className="mt-8 space-y-0">
                 {STEPS.map((s, i) => (
                   <li key={s.key} className="flex gap-4">
                     <div className="flex flex-col items-center">
@@ -61,6 +64,9 @@ export function Component() {
                     <div className="pb-8">
                       <p className={`font-medium ${i <= at ? "text-emerald" : "text-charcoal/70"}`}>{s.label}{i === at && <span className="ml-2 text-sm font-normal text-forest">Current stage</span>}</p>
                       <p className="text-charcoal/80">{s.text}</p>
+                      {s.key === "pending" && order.status === "pending" && (order.paymentStatus === "unpaid"
+                        ? <p className="mt-2">We are waiting for your payment. <Link to="/payment" onClick={() => savePay({ number: order.number, phone })} className="font-medium text-emerald underline underline-offset-4">Complete your payment</Link></p>
+                        : <p className="mt-2">We received your {order.paymentMethod ? order.paymentMethod.name : "payment"} details and are checking them.</p>)}
                       {s.key === "shipped" && order.trackingNumber && (
                         <p className="mt-2">Tracking number: <strong className="select-all">{order.trackingNumber}</strong>{order.courier ? ` (${order.courier})` : ""}{order.shippedAt ? `, shipped ${day(order.shippedAt)}` : ""}</p>
                       )}
@@ -68,7 +74,7 @@ export function Component() {
                     </div>
                   </li>
                 ))}
-              </ol>
+              </ol>}
               {channels.length > 0 && <div className="mt-2 flex flex-wrap gap-3">{channels.map((c) => <Button key={c.id} href={c.href} external={c.external} variant="outline">Message us about this order</Button>).slice(0, 1)}</div>}
             </div>
           ) : (

@@ -11,7 +11,8 @@ import { PrivacyPage, TermsPage } from "./pages/Policy";
 import { Component as Cart } from "./pages/Cart";
 import { Component as Checkout } from "./pages/Checkout";
 import { Component as TrackOrder } from "./pages/TrackOrder";
-import { Component as OrderReceived } from "./pages/OrderReceived";
+import { Component as Payment } from "./pages/Payment";
+import { Component as ThankYou } from "./pages/ThankYou";
 import { Component as NotFound } from "./pages/NotFound";
 
 // /cart, /checkout and /admin are enabled by project lead decision (HANDOVER section 9). Still NOT registered: /account/* /login /news/*.
@@ -29,7 +30,8 @@ export const routes: RouteRecord[] = [
       { path: "products/:slug", Component: ProductPage, loader: productLoader, getStaticPaths: async () => (await getAllSlugs()).map((s) => `products/${s}`) },
       { path: "cart", Component: Cart },
       { path: "checkout", Component: Checkout },
-      { path: "order-received", Component: OrderReceived },
+      { path: "payment", Component: Payment },
+      { path: "thank-you", Component: ThankYou },
       { path: "track-order", Component: TrackOrder },
       { path: "faqs", Component: FAQs },
       { path: "contact", Component: Contact },

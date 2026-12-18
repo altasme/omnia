@@ -4,11 +4,11 @@
 This is a draft awaiting approval by Omnia Bio Wellness. It is not final legal text.
 
 ## What this website collects
-This website has no customer accounts and takes no payments. Your cart is stored in your own browser as product codes and quantities.
+This website has no customer accounts and does not process payments itself. You pay outside the website (for example GCash, Maya or bank transfer) or in cash on delivery. Your cart is stored in your own browser as product codes and quantities.
 
 If you send an inquiry from the Contact page we collect your first name, contact number and, if you give it, your email address. Staff use them only to get back to you about your inquiry.
 
-When you place an order we collect the details you enter: your name, mobile number, optional email address, delivery address, optional notes, and the items you ordered with their prices and the delivery fee. We use them to process your order, contact you about it (including to confirm the total and arrange payment), and deliver it. We do not ask for medical information. Please do not put medical details in your notes.
+When you place an order we collect the details you enter: your name, mobile number, optional email address, delivery address, optional notes, and the items you ordered with their prices and the delivery fee. We use them to process your order, contact you about it (including to confirm your order), check your payment, and deliver it. If you pay by GCash, Maya or bank transfer, you also upload a screenshot of your payment receipt, which we keep with your order to check the payment. Please crop out anything unrelated to the payment before you upload it. We do not ask for medical information. Please do not put medical details in your notes.
 
 Order details are stored in a database on Cloudflare's infrastructure and can be read only by authorised Omnia staff through a password-protected admin area. We share your name, mobile number and delivery address with the delivery provider handling your order so that it can be delivered.
 
