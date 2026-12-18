@@ -13,9 +13,9 @@ export type Stats = { orders: Record<string, number>; products: { total: number;
 export const StatsCtx = createContext<{ stats: Stats | null; reload: () => void }>({ stats: null, reload: () => {} });
 
 export type Stage = "pending" | "processing" | "shipped" | "completed" | "cancelled";
-// The four stages an order moves through. An order that is declined ends as "cancelled".
+// The four stages an order moves through. A cancelled order ends as "cancelled".
 export const STAGES: { id: Stage; label: string }[] = [{ id: "pending", label: "To confirm" }, { id: "processing", label: "Processing" }, { id: "shipped", label: "Shipped out" }, { id: "completed", label: "Completed" }];
-export const stageLabel = (s: string) => (s === "cancelled" ? "Declined" : STAGES.find((x) => x.id === s)?.label ?? s);
+export const stageLabel = (s: string) => (s === "cancelled" ? "Cancelled" : STAGES.find((x) => x.id === s)?.label ?? s);
 export type PayStatus = "unpaid" | "submitted" | "confirmed";
 export const payStatusLabel = (s: string) => (s === "confirmed" ? "Confirmed" : s === "submitted" ? "To verify" : "Awaiting payment");
 

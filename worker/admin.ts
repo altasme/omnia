@@ -146,6 +146,12 @@ async function orders(env: Env, req: Request, url: URL, seg: string[], admin: Ad
   const row = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(seg[1]).first<OrderRow>();
   if (!row) return json({ error: "Order not found" }, 404);
   if (req.method === "GET") return json({ order: orderOut(row) });
+  if (req.method === "DELETE") {
+    // Permanent. The receipt image goes too. Cancel the order instead to keep a record.
+    if (row.receipt_key) await env.MEDIA.delete(row.receipt_key);
+    await env.DB.prepare("DELETE FROM orders WHERE id = ?").bind(row.id).run();
+    return json({ ok: true });
+  }
   if (req.method !== "PATCH") return json({ error: "Method not allowed" }, 405);
 
   const b = await readJson(req, 4000);
@@ -159,8 +165,8 @@ async function orders(env: Env, req: Request, url: URL, seg: string[], admin: Ad
   let shippedAt = row.shipped_at, completedAt = row.completed_at, payStatus = row.payment_status, confirmedAt = row.confirmed_at, confirmedBy = row.confirmed_by;
 
   if (to !== from) {
-    const ok = (from === "pending" && (to === "processing" || to === "cancelled")) || (from === "processing" && to === "shipped") || (from === "shipped" && to === "completed");
-    if (!ok) bad("Orders move forward one stage at a time: Confirm, Processing, Shipped out, Completed.", 409);
+    const ok = (from === "pending" && to === "processing") || (from === "processing" && to === "shipped") || (from === "shipped" && to === "completed") || (to === "cancelled" && (from === "pending" || from === "processing" || from === "shipped"));
+    if (!ok) bad("Orders move forward one stage at a time: Confirm, Processing, Shipped out, Completed. A completed or cancelled order cannot be cancelled.", 409);
     if (to === "processing") {
       // Confirming an order. Online payments need the customer's receipt first, unless the admin says payment was arranged another way.
       if (row.payment_status !== "submitted" && b.withoutPayment !== true) bad("The customer has not submitted a payment yet. Confirm without a payment only if you have arranged it another way.", 422);
@@ -168,8 +174,8 @@ async function orders(env: Env, req: Request, url: URL, seg: string[], admin: Ad
       history.push({ at: now, status: to, by: admin.username, note: row.payment_status === "submitted" ? "Order confirmed, payment verified" : "Order confirmed without a submitted payment" });
     } else if (to === "cancelled") {
       const reason = typeof b.reason === "string" ? b.reason.trim().slice(0, 200) : "";
-      if (!reason) bad("Add a short reason for declining this order.", 422);
-      history.push({ at: now, status: to, by: admin.username, note: `Order declined: ${reason}` });
+      if (!reason) bad("Add a short reason for cancelling this order.", 422);
+      history.push({ at: now, status: to, by: admin.username, note: `Order cancelled: ${reason}` });
     } else {
       if (to === "shipped") { if (!tracking) bad("A tracking number is required to mark an order as shipped out.", 422); shippedAt = now; }
       if (to === "completed") completedAt = now;

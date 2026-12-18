@@ -54,7 +54,7 @@ export function Component() {
               <p className="text-sm text-forest">Order</p>
               <p className="font-display text-3xl text-emerald">{order.number}</p>
               <p className="mt-1 text-charcoal/85">Placed {day(order.orderedAt)}. Total <span className="price">{formatPHP(order.totalCentavos)}</span></p>
-              {order.status === "cancelled" ? <p className="mt-8 rounded-[4px] border border-charcoal bg-off-white p-4">This order was not confirmed. Please contact us if you have any questions.</p> : <ol className="mt-8 space-y-0">
+              {order.status === "cancelled" ? <p className="mt-8 rounded-[4px] border border-charcoal bg-off-white p-4">This order was cancelled. Please contact us if you have any questions.</p> : <ol className="mt-8 space-y-0">
                 {STEPS.map((s, i) => (
                   <li key={s.key} className="flex gap-4">
                     <div className="flex flex-col items-center">

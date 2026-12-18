@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Check, ClipboardList, ExternalLink, Mail, MapPin, Phone, ReceiptText, Search, StickyNote, Truck, XCircle } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Check, ClipboardList, ExternalLink, Mail, MapPin, Phone, ReceiptText, Search, StickyNote, Trash2, Truck, XCircle } from "lucide-react";
 import { adm, fmtDate, payStatusLabel, StatsCtx, stageLabel, STAGES, type Order, type OrderListItem, type PayStatus } from "./adminApi";
 import { Avatar, Badge, btnDanger, btnOutline, btnPrimary, Card, Empty, errText, Field, Loading, Notice, PageHeader, StageBadge, Toggle, useData } from "./ui";
 import { formatPHP } from "../lib/money";
@@ -25,7 +25,7 @@ export default function OrdersAdmin() {
       <PageHeader title="Orders" desc="Every order placed on the website. New orders wait in To confirm until you have checked the payment." />
       <Card pad={false}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-3 border-b border-silver px-3 pt-1 sm:px-4">
-          <div className="-mb-px flex flex-wrap">{tab("", "All", total)}{STAGES.map((s) => tab(s.id, s.label, stats?.orders[s.id] ?? null))}{(stats?.orders.cancelled ?? 0) > 0 && tab("cancelled", "Declined", stats?.orders.cancelled)}</div>
+          <div className="-mb-px flex flex-wrap">{tab("", "All", total)}{STAGES.map((s) => tab(s.id, s.label, stats?.orders[s.id] ?? null))}{(stats?.orders.cancelled ?? 0) > 0 && tab("cancelled", "Cancelled", stats?.orders.cancelled)}</div>
           <label className="relative my-2 ml-auto w-full sm:w-72">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-charcoal/60" aria-hidden="true" />
             <input className="input !pl-9" type="search" placeholder="Search order, name or tracking" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search orders" />
@@ -95,6 +95,7 @@ export function OrderDetail() {
   const { data, error, setData } = useData(() => adm<{ order: Order }>(`/orders/${id}`), [id]);
   const o = data?.order;
   const { reload: reloadStats } = useContext(StatsCtx);
+  const nav = useNavigate();
   const [tracking, setTracking] = useState(""), [courier, setCourier] = useState(""), [err, setErr] = useState(""), [ok, setOk] = useState(""), [busy, setBusy] = useState(false);
   const [withoutPayment, setWithoutPayment] = useState(false), [declining, setDeclining] = useState(false), [reason, setReason] = useState("");
   useEffect(() => { if (o) { setTracking(o.trackingNumber ?? ""); setCourier(o.courier ?? o.providerName ?? ""); } }, [o?.id, o?.status]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -102,6 +103,11 @@ export function OrderDetail() {
   async function patch(body: Record<string, string | boolean>, done: string) {
     setBusy(true); setErr(""); setOk("");
     try { setData(await adm<{ order: Order }>(`/orders/${id}`, { method: "PATCH", json: body })); setOk(done); setDeclining(false); reloadStats(); } catch (e) { setErr(errText(e)); } finally { setBusy(false); }
+  }
+  async function remove() {
+    if (!confirm(`Permanently delete order ${o!.number}? This removes the order and its receipt and cannot be undone.`)) return;
+    setBusy(true); setErr("");
+    try { await adm(`/orders/${id}`, { method: "DELETE" }); reloadStats(); nav("/admin/orders"); } catch (e) { setErr(errText(e)); setBusy(false); }
   }
   if (error) return <Notice kind="error">{error}</Notice>;
   if (!o) return <Loading rows={5} />;
@@ -116,7 +122,7 @@ export function OrderDetail() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          <Card title={o.status === "pending" ? "Confirm this order" : "Update stage"} desc={o.status === "pending" ? "Check the payment, then confirm the order to move it to Processing." : o.status === "processing" ? "Shipping an order needs a tracking number." : o.status === "shipped" ? "Mark it completed once it has been delivered." : o.status === "cancelled" ? "This order was declined." : "This order is complete."}>
+          <Card title={o.status === "pending" ? "Confirm this order" : "Update stage"} desc={o.status === "pending" ? "Check the payment, then confirm the order to move it to Processing." : o.status === "processing" ? "Shipping an order needs a tracking number." : o.status === "shipped" ? "Mark it completed once it has been delivered." : o.status === "cancelled" ? "This order was cancelled." : "This order is complete."}>
             <div className="space-y-4">
               {o.status === "pending" && (<>
                 {o.payment.status === "submitted"
@@ -125,14 +131,7 @@ export function OrderDetail() {
                 {o.payment.status !== "submitted" && <Toggle checked={withoutPayment} onChange={setWithoutPayment} label="Payment was arranged another way" hint="Lets you confirm without a submitted payment. This is recorded in the activity log." />}
                 <div className="flex flex-wrap gap-3">
                   <button className={btnPrimary} disabled={busy || (o.payment.status !== "submitted" && !withoutPayment)} onClick={() => patch({ status: "processing", withoutPayment: o.payment.status !== "submitted" }, "Order confirmed. It is now Processing.")}><Check size={16} /> Confirm order</button>
-                  <button className={btnDanger} disabled={busy} onClick={() => { setDeclining(!declining); setErr(""); }}><XCircle size={16} /> Decline order</button>
                 </div>
-                {declining && (
-                  <form className="space-y-3 rounded-md border border-silver bg-off-white p-4" onSubmit={(e) => { e.preventDefault(); patch({ status: "cancelled", reason }, "Order declined."); }}>
-                    <Field label="Reason (required)"><input className="input" required value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="e.g. Receipt does not match the amount" /></Field>
-                    <button className={btnDanger} disabled={busy || !reason.trim()}>Decline this order</button>
-                  </form>
-                )}
               </>)}
               {o.status === "processing" && (
                 <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); patch({ status: "shipped", trackingNumber: tracking, courier }, "Marked as shipped out."); }}>
@@ -151,7 +150,17 @@ export function OrderDetail() {
                   <button className={btnPrimary} disabled={busy} onClick={() => patch({ status: "completed" }, "Marked as completed.")}><Check size={16} /> Mark as completed</button>
                 </div>
               </>)}
-              {o.status === "cancelled" && <p className="text-sm">This order was declined and will not be shipped.</p>}
+              {o.status === "cancelled" && <p className="text-sm">This order was cancelled and will not be shipped.</p>}
+              {(o.status === "pending" || o.status === "processing" || o.status === "shipped") && (
+                <div className="border-t border-silver pt-4">
+                  {!declining ? <button className={btnDanger} disabled={busy} onClick={() => { setDeclining(true); setErr(""); }}><XCircle size={16} aria-hidden="true" /> Cancel order</button> : (
+                    <form className="space-y-3 rounded-md border border-silver bg-off-white p-4" onSubmit={(e) => { e.preventDefault(); patch({ status: "cancelled", reason }, "Order cancelled."); }}>
+                      <Field label="Reason for cancelling (required)" hint="Kept in the activity log. The customer sees that the order was cancelled."><input className="input" required value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="e.g. Receipt does not match the amount" /></Field>
+                      <div className="flex flex-wrap gap-3"><button className={btnDanger} disabled={busy || !reason.trim()}>Cancel this order</button><button type="button" className={btnOutline} onClick={() => setDeclining(false)}>Keep order</button></div>
+                    </form>
+                  )}
+                </div>
+              )}
               {o.status === "completed" && <p className="text-sm">Completed{o.completedAt ? ` on ${fmtDate(o.completedAt)}` : ""}.{o.trackingNumber && <> Tracking <strong>{o.trackingNumber}</strong>{o.courier && ` (${o.courier})`}.</>}</p>}
               {err && <Notice kind="error">{err}</Notice>}{ok && <Notice kind="ok">{ok}</Notice>}
             </div>
@@ -184,6 +193,10 @@ export function OrderDetail() {
                 </li>
               ))}
             </ol>
+          </Card>
+
+          <Card title="Delete order" desc="Removes this order and its receipt for good. This cannot be undone. To keep a record, cancel it instead.">
+            <button className={btnDanger} disabled={busy} onClick={remove}><Trash2 size={16} aria-hidden="true" /> Delete order</button>
           </Card>
         </div>
 
