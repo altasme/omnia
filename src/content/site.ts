@@ -94,29 +94,18 @@ export const ABOUT = {
 };
 
 // C3 draft answers. They state no product facts.
+export const FAQ_PAGE = {
+  title: "Frequently Asked Questions",
+  intro: "A smoother shopping experience starts with knowing what to expect.",
+};
+
 export const FAQS: FaqGroup[] = [
   {
     title: "Ordering",
     items: [
-      { q: "How do I place an order?", a: "Add products to your bag, then go to Checkout. Enter your details and delivery address, choose a delivery option for your region, and place your order." },
-      { q: "Do I pay on the website?", a: "No payment is taken on this website. After you place your order we contact you to confirm availability, the final amount, and how to pay." },
-      { q: "Can I change or cancel my order?", a: "Contact us as soon as you can after ordering and quote the order number shown on your confirmation page. We will let you know what is possible." },
-      { q: "Why is there no Add to bag button on a product?", a: "A product can be added to your bag once it has a price. If you are interested in one that does not, contact us and we will help." },
-    ],
-  },
-  {
-    title: "Delivery",
-    items: [
-      { q: "How much does delivery cost?", a: "The fee depends on your region and the delivery option you choose. It is shown at Checkout before you place your order." },
-      { q: "Where do you deliver?", a: "Choose your region at Checkout and the delivery options for it appear with their fees. If none appear for your region, please contact us." },
-      { q: "How do I track my order?", a: "When your order is shipped out we share the tracking number with you. If you have not heard from us, contact us with your order number." },
-    ],
-  },
-  {
-    title: "Customer Support",
-    items: [
-      { q: "How can I contact Omnia?", a: "Use the Contact page. It lists the channels currently available." },
-      { q: "What if something is wrong with my order?", a: "Contact us with your order number and tell us what happened. We will help you sort it out." },
+      { q: "How do I place an order?", a: "Browse our product collection, choose the products you want, and add them to your cart. Once you're ready, proceed to checkout and follow the instructions to submit your order. Our team will assist you with the next steps." },
+      { q: "Do I pay on the website?", a: "You can place your order through our website. Payment arrangements and instructions will be provided during the order process. Please follow the payment details provided by our team to complete your purchase." },
+      { q: "Can I change or cancel my order?", a: "If you need to update or cancel an order, please contact our team as soon as possible. We'll check the status of your order and let you know what changes can still be accommodated." },
     ],
   },
 ];
@@ -128,7 +117,7 @@ export const SEO = {
     home: { title: "Omnia Bio Wellness | Wellness, Beautifully Considered", description: "Discover Omnia Bio Wellness, a beauty and wellness brand built around lovely products, simple rituals, and a fresh, modern way to feel your best." },
     about: { title: "About", description: "Get to know Omnia Bio Wellness: our philosophy, our values, and our care for quality." },
     products: { title: "Products", description: "Browse the Omnia collection and order online." },
-    faqs: { title: "FAQs", description: "Plain answers to common questions about Omnia Bio Wellness." },
+    faqs: { title: "FAQs", description: "How to order, pay, and change or cancel an order with Omnia Bio Wellness." },
     contact: { title: "Contact", description: "Get in touch with Omnia Bio Wellness." },
     privacy: { title: "Privacy Policy", description: "Privacy Policy of Omnia Bio Wellness (draft, pending approval)." },
     terms: { title: "Terms of Use", description: "Terms of Use of Omnia Bio Wellness (draft, pending approval)." },
