@@ -1,6 +1,6 @@
 import { Link, useLoaderData } from "react-router-dom";
 import { useLive } from "../data/useLive";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { HOME, SEO, FAQS } from "../data/content";
 import { getCategories, getFeatured } from "../data/catalog";
 import type { Product } from "../data/types";
@@ -11,7 +11,6 @@ import { Ledger } from "../components/sections/Ledger";
 import { FAQAccordion } from "../components/sections/FAQAccordion";
 import { CTASection } from "../components/sections/CTASection";
 import { ProductGrid } from "../components/catalog/ProductGrid";
-import { VerificationLabel } from "../components/catalog/VerificationLabel";
 import { Button } from "../components/ui/Button";
 
 export const loader = async () => ({ featured: await getFeatured(4), categories: await getCategories() });
@@ -27,18 +26,6 @@ export function Component() {
     <>
       <Seo {...SEO.pages.home} path="/" home />
       <HomeHero {...h.hero} />
-
-      {/* Trust bar: continues the hero water */}
-      <section aria-label="Why shop with Omnia" className="on-dark bg-emerald text-white">
-        <div className="container-x grid divide-y divide-mint/30 border-t border-mint/30 md:grid-cols-3 md:divide-x md:divide-y-0">
-          {h.trust.map((t) => (
-            <div key={t.title} className="py-6 md:px-8 md:py-9 md:first:pl-0 md:last:pr-0">
-              <h2 className="font-display text-2xl !text-white">{t.title}</h2>
-              <p className="mt-2 text-white/85">{t.body}</p>
-            </div>
-          ))}
-        </div>
-      </section>
 
       {/* Introduction */}
       <section aria-labelledby="intro-h" className="bg-white">
@@ -80,22 +67,6 @@ export function Component() {
         <div className="container-x section">
           <h2 id="values-h" className="mb-12 max-w-3xl">{h.values.title}</h2>
           <Ledger items={h.values.items} />
-        </div>
-      </section>
-
-      {/* Transparency, shown as the record itself */}
-      <section aria-labelledby="trans-h" className="bg-white">
-        <div className="container-x section grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-6">
-            <h2 id="trans-h">{h.transparency.title}</h2>
-            <p className="lead mt-6 max-w-xl text-charcoal/85">{h.transparency.body}</p>
-            <ul className="mt-8 space-y-3">
-              {h.transparency.checks.map((c) => <li key={c} className="flex items-start gap-3"><Check size={20} className="mt-0.5 shrink-0 text-forest" aria-hidden="true" /><span>{c}</span></li>)}
-            </ul>
-            <p className="mt-6 font-medium text-emerald">{h.transparency.never}</p>
-            <div className="mt-9"><Button to={h.transparency.cta.to}>{h.transparency.cta.label}</Button></div>
-          </div>
-          <div className="lg:col-span-5 lg:col-start-8"><VerificationLabel rows={h.transparency.labelRows} note={h.transparency.labelNote} /></div>
         </div>
       </section>
 

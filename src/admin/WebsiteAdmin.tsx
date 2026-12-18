@@ -8,7 +8,7 @@ type Content = { text: Record<string, string>; images: Record<string, string>; s
 const SLOT_INFO: Record<string, { label: string; help: string; fallback: string }> = {
   "hero.photo": { label: "Home hero photo (wide)", help: "Replaces the animated glass on the home page. Landscape, at least 1920 px wide. Keep the left side light, the headline sits there.", fallback: "" },
   "hero.photoMobile": { label: "Home hero photo (phone)", help: "Optional portrait version for phones. If empty the wide photo is used.", fallback: "" },
-  "header.art": { label: "About and Quality page banner", help: "Shown on the right of the About and Quality page headers on large screens.", fallback: "/images/hero/water-wide.webp" },
+  "header.art": { label: "About page banner", help: "Shown on the right of the About page header on large screens.", fallback: "/images/hero/water-wide.webp" },
   "cta.background": { label: "Contact band background", help: "Behind the closing call to action. A dark green overlay is placed on top so the text stays readable.", fallback: "/images/hero/water-wide.webp" },
   "brand.logo": { label: "Logo", help: "Square or round logo shown in the header and footer. PNG or WebP with a transparent background works best.", fallback: "/images/brand/omnia-logo.webp" },
 };

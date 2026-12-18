@@ -2,7 +2,7 @@
 Date: 2026-12-17 · Spec version: v1 · Preview URL: https://omnia-bio-wellness.vanamaranto1.workers.dev (preview build, noindex) · Live URL: not live (proposed omniabio.altasme.com) · Repo: altasme/omnia
 
 ## 1. Delivered
-- Routes (prerendered): `/`, `/about`, `/products`, `/products/:slug` (products added in the admin after a build load live), `/cart`, `/checkout`, `/order-received` (these three noindex), `/quality`, `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
+- Routes (prerendered): `/`, `/about`, `/products`, `/products/:slug` (products added in the admin after a build load live), `/cart`, `/checkout`, `/order-received` (these three noindex), `/faqs`, `/contact`, `/privacy`, `/terms`, 404.
 - **Order form** at `/checkout`: customer details, Philippine address by region, delivery option and fee by region, consent. Orders are stored in D1 and appear in the admin. No online payment.
 - **Admin at `/admin`:** Orders (Processing, Shipped out with a required tracking number, Completed), Products and prices, Delivery providers with fees per region, Website text and photos, Account. See `docs/BACKEND.md`.
 - A product can be added to the bag only if it is eligible, `inquiryApproved`, and has a price. A product without a price shows the inquiry button only.
@@ -15,7 +15,7 @@ Date: 2026-12-17 · Spec version: v1 · Preview URL: https://omnia-bio-wellness.
 npm install
 npm run dev            # local dev (client rendered)
 npm test               # unit tests
-npm run build          # production: typecheck, prerender to dist/, 404.html, sitemap, robots
+npm run build          # production: typecheck, prerender to dist/, 404.html, robots
 npm run build:preview  # adds 3 "Sample" products, noindex, robots Disallow
 npm run check:launch   # must pass before go-live
 npm run preview        # wrangler dev serves dist/ and the API locally (needs .dev.vars with SESSION_SECRET=...)
@@ -89,3 +89,9 @@ Cloudflare account and Workers project: to be created by ALTAVENTURES. No creden
 2. Create the Workers project, deploy a preview build, client review.
 3. Finish M4: Lighthouse, screen reader, remaining widths, real phone link tests.
 4. Add Cloudflare Web Analytics token.
+
+### Changes requested after the first admin release
+- **Never indexable:** every page carries `noindex`, every Worker response carries `X-Robots-Tag: noindex`, `robots.txt` disallows all, and there is no sitemap. `npm run check:launch` fails if any prerendered page lacks `noindex`. To allow search engines later, this has to be reversed on purpose in `Seo.tsx`, `worker/index.ts` and `scripts/postbuild.mjs`.
+- **Quality page removed** (route, nav link, page and its copy). Product pages no longer show the regulatory record; eligibility is still enforced server side and shown only in the admin.
+- **Home:** hero buttons, the three trust points and the quality and transparency section are removed.
+- **Copy** was rewritten in a beauty and wellness voice; FAQs are about ordering, delivery and support.

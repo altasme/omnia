@@ -5,7 +5,7 @@ One Cloudflare Worker (`worker/index.ts`) serves the prerendered site and the AP
 ## Layout
 | Path | What |
 |---|---|
-| `worker/index.ts` | Router, static serving, `/media/*`, dynamic `sitemap.xml` (production only) |
+| `worker/index.ts` | Router, static serving, `/media/*`, `X-Robots-Tag: noindex` on every response (no sitemap) |
 | `worker/public.ts` | `GET /api/catalog`, `GET /api/content`, `GET /api/delivery?region=`, `POST /api/orders` |
 | `worker/admin.ts` | Everything under `/api/admin/*` (login, orders, products, delivery, content, media) |
 | `worker/products.ts` | Product validation and the eligibility gate |

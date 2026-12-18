@@ -14,7 +14,6 @@ import { PageHeaderless } from "../components/sections/PageHeaderless";
 import { ProductGallery } from "../components/catalog/ProductGallery";
 import { ProductGrid } from "../components/catalog/ProductGrid";
 import { InquiryButton } from "../components/catalog/InquiryButton";
-import { CLASS_LABEL, VerificationLabel } from "../components/catalog/VerificationLabel";
 import { FAQAccordion } from "../components/sections/FAQAccordion";
 import { AddToBag, PurchaseSlot } from "../components/ui/Slots";
 import { Stepper } from "../components/ui/Stepper";
@@ -39,13 +38,6 @@ export function Component() {
   if (!p && !ready) return <p className="container-x py-24 text-charcoal/80" aria-live="polite">Loading...</p>;
   if (!p) return <NotFound />;
   const docs = p.documentation.filter((d) => d.verified);
-  const ev = p.approvalEvidence;
-  const rows = [
-    { field: "Listing", value: p.visibility === "published" ? "Published" : "Draft" },
-    { field: "Regulatory review", value: p.regulatoryReview === "approved" ? "Approved" : p.regulatoryReview },
-    { field: "Classification", value: CLASS_LABEL[p.classification] ?? p.classification },
-    ...(ev ? [{ field: "Authority", value: ev.authority }, { field: "Reference", value: ev.reference }, { field: "Checked on", value: ev.checkedOn }] : []),
-  ];
   const details = [
     { q: "Description", a: <p>{p.description}</p> },
     ...(p.specifications.length ? [{ q: "Specifications", a: <dl className="divide-y divide-silver border-y border-silver">{p.specifications.map((s) => <div key={s.label} className="grid grid-cols-3 gap-4 py-3"><dt className="font-medium text-forest">{s.label}</dt><dd className="col-span-2">{s.value}</dd></div>)}</dl> }] : []),
@@ -71,7 +63,6 @@ export function Component() {
             <PurchaseSlot product={p} />
             <p className="text-sm text-charcoal/80">No payment is taken on this site. Omnia confirms availability, the final amount and delivery after you send your request.</p>
           </div>
-          <VerificationLabel className="mt-8" rows={rows} />
         </div>
       </section>
       <section className="border-t border-silver bg-white"><div className="container-x section grid lg:grid-cols-12"><div className="lg:col-span-8"><FAQAccordion items={details} idPrefix="detail" defaultOpen="detail-0" /></div></div></section>

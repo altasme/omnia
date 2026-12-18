@@ -1,8 +1,8 @@
-import { ORG, CONTACT, HOME, ABOUT, QUALITY, FAQS, SEO } from "../content/site";
+import { ORG, CONTACT, HOME, ABOUT, FAQS, SEO } from "../content/site";
 
 // The editable website text. Every string (or empty channel) in these blocks can be overridden from /admin.
 // Navigation targets, ids and URLs are never editable, so an override can not redirect a visitor.
-const ROOTS: Record<string, unknown> = { ORG, CONTACT, HOME, ABOUT, QUALITY, FAQS, SEO };
+const ROOTS: Record<string, unknown> = { ORG, CONTACT, HOME, ABOUT, FAQS, SEO };
 const SKIP = /^(to|href|url|id|slug|icon|key|path|siteUrl|image|img)$/;
 export const GROUP_LABEL: Record<string, string> = { ORG: "Brand", CONTACT: "Contact channels", HOME: "Home page", ABOUT: "About page", QUALITY: "Quality page", FAQS: "FAQs", SEO: "Search and sharing" };
 

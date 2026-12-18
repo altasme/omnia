@@ -1,13 +1,13 @@
 import { Head } from "vite-react-ssg";
-import { IS_PREVIEW, SEO } from "../../data/content";
+import { SEO } from "../../data/content";
 import { absolute, organizationLd, SITE_URL } from "../../lib/seo";
 
 type Props = { title: string; description: string; path: string; jsonLd?: object; noindex?: boolean; home?: boolean };
-export function Seo({ title, description, path, jsonLd, noindex, home }: Props) {
+export function Seo({ title, description, path, jsonLd, home }: Props) {
   const full = home ? title : `${title} | ${SEO.titleSuffix}`;
   const url = absolute(path);
   const image = `${SITE_URL}/og-default.png`;
-  const robots = IS_PREVIEW || noindex ? "noindex, nofollow" : "index, follow";
+  const robots = "noindex, nofollow, noarchive, nosnippet, noimageindex";
   return (
     <Head>
       <title>{full}</title>

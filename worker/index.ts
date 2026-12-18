@@ -23,6 +23,9 @@ async function readStatic(env: Env, req: Request, url: URL): Promise<Response> {
   return new Response(req.method === "HEAD" ? null : hit.value, { status, headers: h });
 }
 
+// The whole site, API included, is never to be indexed by any search engine.
+const ROBOTS = "noindex, nofollow, noarchive, nosnippet, noimageindex";
+
 async function serveStatic(env: Env, req: Request, url: URL): Promise<Response> {
   let res = await readStatic(env, req, url);
   if (res.status === 404 && needsShell(url.pathname)) {
@@ -31,21 +34,12 @@ async function serveStatic(env: Env, req: Request, url: URL): Promise<Response> 
   }
   const out = new Response(res.body, res);
   for (const [k, v] of Object.entries(SECURITY)) out.headers.set(k, v);
-  if (url.pathname.startsWith("/admin")) { out.headers.set("Cache-Control", "no-store"); out.headers.set("X-Robots-Tag", "noindex, nofollow"); }
+  out.headers.set("X-Robots-Tag", ROBOTS);
+  if (url.pathname.startsWith("/admin")) out.headers.set("Cache-Control", "no-store");
   return out;
 }
 
-// Built from the live catalog so products added in /admin are listed. Eligible products only.
-async function sitemap(env: Env, url: URL): Promise<Response> {
-  const pages = ["/", "/about", "/products", "/quality", "/faqs", "/contact", "/privacy", "/terms"];
-  const slugs = (await eligibleProducts(env)).map((p) => `/products/${p.slug}`);
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    [...pages, ...slugs].map((p) => `  <url><loc>${url.origin}${p}</loc></url>`).join("\n") + "\n</urlset>\n";
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300", ...SECURITY } });
-}
-
-export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+async function handle(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     try {
       if (url.pathname.startsWith("/api/")) {
@@ -66,12 +60,21 @@ export default {
         return new Response(req.method === "HEAD" ? null : obj.body, { headers: { "Content-Type": obj.httpMetadata?.contentType ?? "application/octet-stream", "Cache-Control": "public, max-age=31536000, immutable", ...SECURITY } });
       }
       if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method Not Allowed", { status: 405 });
-      if (url.pathname === "/sitemap.xml" && !isPreview(env)) return await sitemap(env, url);
+      if (url.pathname === "/sitemap.xml") return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": ROBOTS } });
       return await serveStatic(env, req, url);
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);
       console.error(e);
       return json({ error: "Something went wrong. Please try again." }, 500);
     }
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const res = await handle(req, env);
+    if (res.headers.has("X-Robots-Tag")) return res;
+    const out = new Response(res.body, res);
+    out.headers.set("X-Robots-Tag", ROBOTS);
+    return out;
   },
 };

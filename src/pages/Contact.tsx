@@ -31,7 +31,7 @@ export function Component() {
           </div>
           <aside className="border-t border-emerald pt-6 lg:col-span-4 lg:col-start-9">
             <h2 className="text-2xl">Please note</h2>
-            <p className="mt-3 text-charcoal/85">Please do not send medical histories or prescription details through any channel. For medical questions, speak with a licensed health professional.</p>
+            <p className="mt-3 text-charcoal/85">Please do not send health details through any channel. For health concerns, speak with a licensed professional.</p>
             {ORG.address && <p className="mt-6 text-charcoal/85">{ORG.address}</p>}
           </aside>
         </div>

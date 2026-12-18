@@ -38,6 +38,12 @@ const sample = /sample product [abc]/i.test(blob) || manifest.eligible.some((p) 
 (sample && manifest.mode === "production" ? fail : ok).push(sample && manifest.mode === "production" ? "samples present in a production build" : "no samples in production");
 
 // The only form that collects personal details is the order form on /checkout. A form anywhere else is a launch blocker.
+// The site must never be indexable: every page says noindex and robots.txt blocks all crawlers.
+{
+  const bad = files.filter((f) => f.endsWith(".html") && !/name="robots" content="noindex/.test(readFileSync(f, "utf8")));
+  const robots = existsSync("dist/robots.txt") ? readFileSync("dist/robots.txt", "utf8") : "";
+  if (bad.length || !/Disallow: \/\s*$/m.test(robots)) fail.push("site must not be indexable: " + (bad.length ? bad.join(", ") + " lack noindex" : "robots.txt must disallow everything"));
+}
 const forms = files.filter((f) => f.endsWith(".html") && /<form[\s>]/i.test(readFileSync(f, "utf8")) && !/(^|[\\/])dist[\\/]checkout[\\/]index\.html$/.test(f));
 (forms.length ? fail : ok).push(forms.length ? `form markup found outside checkout in ${forms.join(", ")}` : "no form markup outside the checkout order form");
 

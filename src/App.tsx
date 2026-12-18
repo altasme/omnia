@@ -5,7 +5,6 @@ import { Component as Home, loader as homeLoader } from "./pages/Home";
 import { Component as About } from "./pages/About";
 import { Component as Products, loader as productsLoader } from "./pages/Products";
 import { Component as ProductPage, loader as productLoader } from "./pages/Product";
-import { Component as Quality, loader as qualityLoader } from "./pages/Quality";
 import { Component as FAQs } from "./pages/FAQs";
 import { Component as Contact } from "./pages/Contact";
 import { PrivacyPage, TermsPage } from "./pages/Policy";
@@ -27,7 +26,6 @@ export const routes: RouteRecord[] = [
       { path: "about", Component: About },
       { path: "products", Component: Products, loader: productsLoader },
       { path: "products/:slug", Component: ProductPage, loader: productLoader, getStaticPaths: async () => (await getAllSlugs()).map((s) => `products/${s}`) },
-      { path: "quality", Component: Quality, loader: qualityLoader },
       { path: "cart", Component: Cart },
       { path: "checkout", Component: Checkout },
       { path: "order-received", Component: OrderReceived },

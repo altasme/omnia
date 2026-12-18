@@ -125,7 +125,7 @@ export function Component() {
                 <fieldset>
                   <legend className="text-3xl">4. Notes and confirmation</legend>
                   <label className="mt-5 block"><span className="field-label">Notes for the seller (optional)</span>
-                    <textarea className="input py-3" rows={3} value={f.notes} onChange={set("notes")} maxLength={500} placeholder="Delivery instructions, landmarks. Please do not include medical details." /></label>
+                    <textarea className="input py-3" rows={3} value={f.notes} onChange={set("notes")} maxLength={500} placeholder="Delivery instructions, landmarks." /></label>
                   <div className="hidden" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={f.hp} onChange={set("hp")} /></label></div>
                   <label className="mt-5 flex min-h-11 cursor-pointer items-start gap-3">
                     <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 size-5 accent-emerald" />

@@ -79,13 +79,13 @@ export function Component() {
   return (
     <>
       <Seo {...SEO.pages.products} path="/products" />
-      <PageHeader compact title="Shop the collection." trail={[{ label: "Shop" }]}>Every product here has had its information verified before it appears.</PageHeader>
+      <PageHeader compact title="Shop the collection." trail={[{ label: "Shop" }]}>Browse the Omnia collection and order online.</PageHeader>
       <section className="bg-white">
         <div className="container-x py-8 md:py-10">
           {all.length === 0 && !ready ? (
             <p className="py-16 text-charcoal/80" aria-live="polite">Loading the collection...</p>
           ) : all.length === 0 ? (
-            <EmptyState title="Our collection is being prepared." body="Products are listed here once their information has been verified.">
+            <EmptyState title="Our collection is being prepared." body="New pieces are on their way.">
               <Button to="/contact">{hasChannels() ? "Ask about upcoming products" : "Contact us"}</Button>
             </EmptyState>
           ) : (
